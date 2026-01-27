@@ -5,10 +5,10 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [
+    { name: "Suburbs", href: "#map" },
     { name: "New In", href: "#new-arrivals" },
     { name: "Collections", href: "#collections" },
     { name: "About", href: "#about" },
-    { name: "Contact", href: "#contact" },
   ];
 
   return (
