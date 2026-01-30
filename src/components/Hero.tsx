@@ -6,9 +6,7 @@ const Hero = () => {
         {/* Content */}
         <div className="space-y-8 opacity-0 fade-in-up">
           <span className="text-caption text-muted-foreground">1ST RELEASE</span>
-          <h1 className="text-display">
-            Timeless
-            <br />
+          <h1 className="text-display">WELLINGTON<br />
             <span className="italic">Elegance</span>
           </h1>
           <p className="text-body-lg text-muted-foreground max-w-md">Discover our 1st release of suburbs in the Wellington Region</p>
