@@ -11,9 +11,7 @@ const Hero = () => {
             <br />
             <span className="italic">Elegance</span>
           </h1>
-          <p className="text-body-lg text-muted-foreground max-w-md">
-            Discover our curated collection of thoughtfully designed pieces that transcend seasons and trends.
-          </p>
+          <p className="text-body-lg text-muted-foreground max-w-md">Discover our 1st release of suburbs in the Wellington Region</p>
           <div className="flex flex-wrap gap-4">
             <a href="#collections" className="group inline-flex items-center gap-3 bg-foreground text-background px-8 py-4 text-sm tracking-wide hover:bg-charcoal transition-colors">
               Explore Collection
