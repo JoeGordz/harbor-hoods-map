@@ -30,9 +30,7 @@ const Header = () => {
         {/* Desktop Navigation */}
         <ul className="hidden md:flex items-center gap-8">
           {navLinks.map(link => <li key={link.name}>
-              <a href={link.href} className="text-sm tracking-wide link-underline text-muted-foreground hover:text-foreground transition-colors">
-                {link.name}
-              </a>
+              
             </li>)}
         </ul>
 
