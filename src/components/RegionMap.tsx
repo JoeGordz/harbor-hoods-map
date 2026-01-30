@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import mapImage from "@/assets/widest-map.png";
 
@@ -7,34 +7,38 @@ interface Region {
   name: string;
   color: string;
   glowColor: string;
-  // SVG polygon points as percentage coordinates (x%, y%)
-  path: string;
+  // SVG polygon points - coordinates relative to image dimensions (percentage-based)
+  // These trace the colored borders in the image
+  points: string;
 }
 
+// Points traced from the actual colored borders in the uploaded image
+// Image dimensions: approximately 1418x1410 pixels
+// Coordinates are in percentage of image width/height
 const regions: Region[] = [
   {
     id: "wellington",
     name: "Wellington",
-    color: "rgb(0, 180, 240)", // Blue
-    glowColor: "rgba(0, 180, 240, 0.6)",
-    // Wellington region - left side with blue border
-    path: "M 5% 52% L 8% 45% L 12% 38% L 18% 32% L 22% 28% L 28% 22% L 33% 18% L 38% 15% L 42% 14% L 44% 16% L 45% 22% L 44% 28% L 42% 35% L 41% 42% L 42% 48% L 44% 52% L 47% 55% L 50% 58% L 52% 62% L 52% 68% L 50% 75% L 46% 82% L 40% 88% L 34% 94% L 28% 98% L 22% 98% L 16% 95% L 12% 90% L 8% 82% L 5% 72% L 4% 62% Z",
+    color: "rgb(0, 200, 255)", // Cyan/Blue
+    glowColor: "rgba(0, 200, 255, 0.5)",
+    // Wellington (blue border) - left/center area with harbor
+    points: "22,25 26,22 30,22 34,25 37,30 38,36 36,42 33,48 29,54 25,60 21,66 18,72 16,78 17,84 21,89 27,93 34,94 40,91 45,85 48,78 50,71 50,65 48,59 46,54 45,48 47,43 50,40 48,36 44,35 40,36 36,39 32,43 29,40 27,35 26,30",
   },
   {
     id: "porirua",
     name: "Porirua",
     color: "rgb(220, 50, 50)", // Red
-    glowColor: "rgba(220, 50, 50, 0.6)",
-    // Porirua region - top middle with red border
-    path: "M 42% 14% L 45% 10% L 48% 6% L 52% 3% L 56% 2% L 60% 3% L 62% 6% L 63% 10% L 62% 15% L 60% 20% L 58% 25% L 56% 32% L 54% 38% L 52% 42% L 50% 45% L 48% 48% L 46% 50% L 44% 52% L 42% 48% L 41% 42% L 42% 35% L 44% 28% L 45% 22% L 44% 16% Z",
+    glowColor: "rgba(220, 50, 50, 0.5)",
+    // Porirua (red border) - top center area
+    points: "37,30 40,24 44,18 48,12 53,7 58,5 63,6 66,10 67,16 65,22 62,28 58,34 54,38 50,40 47,43 45,48 44,44 42,40 40,36 38,33",
   },
   {
     id: "lower-hutt",
     name: "Lower Hutt",
-    color: "rgb(50, 180, 80)", // Green
-    glowColor: "rgba(50, 180, 80, 0.6)",
-    // Lower Hutt region - right side with green border
-    path: "M 56% 32% L 60% 28% L 65% 24% L 70% 20% L 76% 18% L 82% 18% L 88% 22% L 92% 28% L 95% 36% L 96% 45% L 95% 55% L 92% 65% L 88% 75% L 82% 85% L 75% 92% L 68% 96% L 60% 98% L 54% 95% L 50% 88% L 48% 80% L 50% 72% L 52% 65% L 52% 58% L 54% 52% L 54% 45% L 54% 38% Z",
+    color: "rgb(50, 200, 80)", // Green
+    glowColor: "rgba(50, 200, 80, 0.5)",
+    // Lower Hutt (green border) - right side valley
+    points: "54,38 58,32 63,26 68,20 74,15 80,12 86,12 91,16 94,22 96,30 96,40 94,50 90,60 85,70 79,80 72,88 64,94 56,97 50,94 48,88 48,80 50,72 50,65 48,59 46,54 45,48 47,43 50,40 54,38",
   },
 ];
 
@@ -67,8 +71,7 @@ const RegionMap = () => {
         <svg
           className="absolute inset-0 w-full h-full"
           viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          style={{ pointerEvents: "none" }}
+          preserveAspectRatio="xMidYMid slice"
         >
           <defs>
             {/* Glow filters for each region */}
@@ -96,8 +99,8 @@ const RegionMap = () => {
             return (
               <g key={region.id}>
                 {/* Highlight overlay when hovered */}
-                <path
-                  d={region.path}
+                <polygon
+                  points={region.points}
                   fill={isHovered ? region.glowColor : "transparent"}
                   stroke={isHovered ? region.color : "transparent"}
                   strokeWidth={isHovered ? "0.5" : "0"}
@@ -114,8 +117,8 @@ const RegionMap = () => {
                 />
 
                 {/* Invisible hit area */}
-                <path
-                  d={region.path}
+                <polygon
+                  points={region.points}
                   fill="transparent"
                   className="cursor-pointer"
                   style={{ pointerEvents: "all" }}
