@@ -18,7 +18,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   let hovered: { source: string; id: string } | null = null;
   let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
   let feedbackSlug: string | null = null;
-  const lifts = new Map<string, { value: number; frame: number }>();
+  const glows = new Map<string, { value: number; frame: number }>();
   const S = C.suburbInteraction;
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, className: "boundary-tooltip" });
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,40 +74,39 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     "fill-color": suburbColor,
     "fill-opacity": 0,
   } });
-  map.addLayer({ id: "unlocked-suburb-lift", type: "fill-extrusion", source: "suburbs",
+  map.addLayer({ id: "unlocked-suburb-glow", type: "line", source: "suburbs",
     filter: ["all", ["==", ["get", "city"], ""], unlockedFilter], paint: {
-      "fill-extrusion-color": suburbColor,
-      "fill-extrusion-height": ["coalesce", ["feature-state", "lift"], 0],
-      "fill-extrusion-base": 0,
-      "fill-extrusion-opacity": 0,
-      "fill-extrusion-vertical-gradient": false,
+      "line-color": cityColor,
+      "line-width": S.hoverGlow.width,
+      "line-blur": S.hoverGlow.blur,
+      "line-opacity": ["*", ["coalesce", ["feature-state", "glow"], 0], S.hoverGlow.opacity],
     } });
   map.addLayer({ id: "suburb-outlines", type: "line", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: { "line-color": ["case", ["boolean", ["coalesce", ["feature-state", "hover"], false], false], ["match", ["get", "city"], "wellington", tint(C.colors.wellington, 1.3), "porirua", tint(C.colors.porirua, 1.3), tint(C.colors["lower-hutt"], 1.3)], cityColor], "line-width": C.outlines.suburb, "line-opacity": 0 } });
   const cityLayers = CITY_SLUGS.map(slug => `city-${slug}`);
 
-  function animateLift(slug: string, target: number) {
+  function setSuburbHover(slug: string, active: boolean) {
+    map.setFeatureState({ source: "suburbs", id: slug }, { hover: active });
     if (!isSuburbUnlocked(slug)) return;
-    const previous = lifts.get(slug);
+    for (const marker of markers) {
+      const el = marker.getElement();
+      if (el.dataset.slug === slug) el.classList.toggle("is-suburb-hovered", active);
+    }
+    const previous = glows.get(slug);
     if (previous) cancelAnimationFrame(previous.frame);
     const from = previous?.value ?? 0;
+    const target = active ? 1 : 0;
     const start = performance.now();
     const state = { value: from, frame: 0 };
-    lifts.set(slug, state);
-    syncLiftOpacity();
+    glows.set(slug, state);
     const tick = (now: number) => {
       if (disposed) return;
       const t = reducedMotion ? 1 : Math.min(1, (now - start) / S.hoverDuration);
       state.value = from + (target - from) * ease(t);
-      map.setFeatureState({ source: "suburbs", id: slug }, { lift: state.value });
+      map.setFeatureState({ source: "suburbs", id: slug }, { glow: state.value });
       if (t < 1) state.frame = requestAnimationFrame(tick);
-      else if (target === 0) { map.setFeatureState({ source: "suburbs", id: slug }, { lift: 0 }); lifts.delete(slug); syncLiftOpacity(); }
+      else if (!active) glows.delete(slug);
     };
     state.frame = requestAnimationFrame(tick);
-  }
-  // fill-extrusion-opacity cannot be data-driven, so the lift layer is only
-  // visible while an unlocked suburb is hovered or settling back to 0.
-  function syncLiftOpacity() {
-    map.setPaintProperty("unlocked-suburb-lift", "fill-extrusion-opacity", selected && lifts.size ? S.unlocked.opacity : 0);
   }
   function cancelFeedback() {
     clearTimeout(feedbackTimer);
@@ -146,8 +145,8 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   }
   function clearHover(force = false) {
     if (hovered) {
-      map.setFeatureState(hovered, { hover: false });
-      if (hovered.source === "suburbs") animateLift(hovered.id, 0);
+      if (hovered.source === "suburbs") setSuburbHover(hovered.id, false);
+      else map.setFeatureState(hovered, { hover: false });
     }
     hovered = null;
     map.getCanvas().style.cursor = "";
@@ -158,7 +157,15 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   function addLabel(p: BoundaryProperties, city: boolean) {
     const el = document.createElement("div");
     el.className = `boundary-label ${city ? "city-label" : "suburb-label"}`;
-    el.textContent = p.name;
+    if (city) el.textContent = p.name;
+    else {
+      const badge = document.createElement("span");
+      badge.className = "suburb-badge";
+      badge.textContent = p.name;
+      el.append(badge);
+      el.style.setProperty("--badge-lift", `${S.badgeLift}px`);
+      el.style.setProperty("--badge-duration", `${reducedMotion ? 0 : S.hoverDuration}ms`);
+    }
     el.tabIndex = 0;
     el.setAttribute("role", "button");
     el.setAttribute("aria-label", city ? `Explore ${p.name}` : `Open ${p.name} collection`);
@@ -174,12 +181,19 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     if (!city) {
       el.addEventListener("mouseenter", () => {
         if (busy) return;
-        map.setFeatureState({ source: "suburbs", id: p.slug }, { hover: true });
-        animateLift(p.slug, S.hoverRaiseHeight);
+        clearHover();
+        hovered = { source: "suburbs", id: p.slug };
+        setSuburbHover(p.slug, true);
       });
+      el.addEventListener("focus", () => {
+        if (busy) return;
+        clearHover();
+        hovered = { source: "suburbs", id: p.slug };
+        setSuburbHover(p.slug, true);
+      });
+      el.addEventListener("blur", () => clearHover());
       el.addEventListener("mouseleave", () => {
-        map.setFeatureState({ source: "suburbs", id: p.slug }, { hover: false });
-        animateLift(p.slug, 0);
+        clearHover();
       });
     }
     // MapLibre projects markers onto loaded terrain and dims those occluded by hills.
@@ -238,17 +252,16 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   function animate(city: CitySlug, inward: boolean) {
     if (busy) return;
     clearHover(true); clearMarkers(); lock(true);
-    for (const [slug, lift] of lifts) {
-      cancelAnimationFrame(lift.frame);
-      map.setFeatureState({ source: "suburbs", id: slug }, { lift: 0, hover: false });
+    for (const [slug, glow] of glows) {
+      cancelAnimationFrame(glow.frame);
+      map.setFeatureState({ source: "suburbs", id: slug }, { glow: 0, hover: false });
     }
-    lifts.clear();
-    syncLiftOpacity();
+    glows.clear();
     selected = inward ? city : null;
     callbacks.cityChanged(selected);
     if (inward) {
       map.setFilter("suburb-fills", ["==", ["get", "city"], city]);
-      map.setFilter("unlocked-suburb-lift", ["all", ["==", ["get", "city"], city], unlockedFilter]);
+      map.setFilter("unlocked-suburb-glow", ["all", ["==", ["get", "city"], city], unlockedFilter]);
       map.setFilter("suburb-outlines", ["==", ["get", "city"], city]);
     }
     fit(inward ? city : null, duration);
@@ -261,7 +274,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
       else {
         if (!inward) {
           map.setFilter("suburb-fills", ["==", ["get", "city"], ""]);
-          map.setFilter("unlocked-suburb-lift", ["all", ["==", ["get", "city"], ""], unlockedFilter]);
+          map.setFilter("unlocked-suburb-glow", ["all", ["==", ["get", "city"], ""], unlockedFilter]);
           map.setFilter("suburb-outlines", ["==", ["get", "city"], ""]);
         }
         lock(false); updateMarkers();
@@ -278,8 +291,9 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     if (!f?.properties || f.id === undefined) { clearHover(); return; }
     const source = selected ? "suburbs" : "cities";
     if (hovered?.id !== f.id || hovered?.source !== source) {
-      clearHover(); hovered = { source, id: String(f.id) }; map.setFeatureState(hovered, { hover: true });
-      if (selected) animateLift(String(f.id), S.hoverRaiseHeight);
+      clearHover(); hovered = { source, id: String(f.id) };
+      if (selected) setSuburbHover(String(f.id), true);
+      else map.setFeatureState(hovered, { hover: true });
     }
     const unlocked = isSuburbUnlocked(String(f.properties.slug));
     map.getCanvas().style.cursor = selected && !unlocked ? "not-allowed" : "pointer";
@@ -331,7 +345,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   if (initialCity && cityBySlug(initialCity)) {
     selected = initialCity;
     map.setFilter("suburb-fills", ["==", ["get", "city"], initialCity]);
-    map.setFilter("unlocked-suburb-lift", ["all", ["==", ["get", "city"], initialCity], unlockedFilter]);
+    map.setFilter("unlocked-suburb-glow", ["all", ["==", ["get", "city"], initialCity], unlockedFilter]);
     map.setFilter("suburb-outlines", ["==", ["get", "city"], initialCity]);
     renderProgress(initialCity, 1);
     callbacks.cityChanged(initialCity);
@@ -342,6 +356,6 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     back: () => { if (selected && !busy) animate(selected, false); },
     zoom: (direction: number) => { if (!busy) map.zoomTo(map.getZoom() + direction, { duration: reducedMotion ? 0 : C.camera.zoomDuration }); },
     resize: () => { map.resize(); if (!busy) fit(selected, 0); placeLabels(); },
-    dispose: () => { disposed = true; cancelFeedback(); for (const lift of lifts.values()) cancelAnimationFrame(lift.frame); cancelAnimationFrame(frame); canvas.removeEventListener("touchstart", onTouchStart); canvas.removeEventListener("touchend", onTouchEnd); clearMarkers(); popup.remove(); },
+    dispose: () => { disposed = true; cancelFeedback(); for (const glow of glows.values()) cancelAnimationFrame(glow.frame); cancelAnimationFrame(frame); canvas.removeEventListener("touchstart", onTouchStart); canvas.removeEventListener("touchend", onTouchEnd); clearMarkers(); popup.remove(); },
   };
 }

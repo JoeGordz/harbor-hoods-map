@@ -186,6 +186,8 @@
   overflow: hidden;
   background: var(--map-background);
   color: var(--map-foreground);
+  --map-badge-shadow: 0 4px 14px color-mix(in srgb, var(--map-background) 60%, transparent);
+  --map-badge-hover-shadow: 0 10px 22px color-mix(in srgb, var(--map-background) 90%, transparent);
 }
 .region-map-canvas { position: absolute; inset: 0; touch-action: none; }
 .region-map-toolbar { position: absolute; top: 24px; left: 24px; right: 76px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; pointer-events: none; }
@@ -202,7 +204,11 @@
 .map-city-swatch { background: var(--city-color); }
 .boundary-label { color: var(--map-foreground); font-family: var(--font-sans); letter-spacing: 0; cursor: pointer; white-space: nowrap; background: color-mix(in srgb, var(--map-background) 92%, transparent); border: 1px solid color-mix(in srgb, var(--city-color) 50%, transparent); border-radius: 4px; box-shadow: 0 4px 14px color-mix(in srgb, var(--map-background) 60%, transparent); }
 .city-label { padding: 8px 14px; font-family: var(--font-serif); font-size: 23px; }
-.suburb-label { padding: 6px 9px; font-size: 11px; font-weight: 700; }
+.suburb-label { font-size: 11px; font-weight: 700; background: none; border: none; box-shadow: none; }
+.suburb-badge { display: block; padding: 6px 9px; background: color-mix(in srgb, var(--map-background) 92%, transparent); border: 1px solid color-mix(in srgb, var(--city-color) 50%, transparent); border-radius: 4px; box-shadow: var(--map-badge-shadow); transition: transform var(--badge-duration) ease-in-out, box-shadow var(--badge-duration) ease-in-out, border-color var(--badge-duration) ease-in-out; }
+.suburb-label.is-suburb-hovered .suburb-badge { transform: translateY(calc(-1 * var(--badge-lift))); box-shadow: var(--map-badge-hover-shadow); border-color: var(--city-color); }
+.suburb-label:hover, .suburb-label:focus-visible { outline: none; }
+.suburb-label:focus-visible .suburb-badge { outline: 2px solid var(--city-color); outline-offset: 2px; }
 .boundary-label:hover, .boundary-label:focus-visible { border-color: var(--city-color); outline: 2px solid var(--city-color); outline-offset: 2px; }
 .boundary-tooltip .maplibregl-popup-content { background: var(--map-background); color: var(--map-foreground); border: 1px solid var(--map-muted); padding: 10px 14px; border-radius: 4px; box-shadow: 0 4px 16px color-mix(in srgb, var(--map-background) 70%, transparent); }
 .boundary-tooltip .maplibregl-popup-content a { display: block; margin-top: 8px; text-decoration: underline; }

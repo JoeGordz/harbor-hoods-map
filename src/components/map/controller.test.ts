@@ -52,7 +52,7 @@ describe("suburb interaction permissions", () => {
     const openSuburb = vi.fn();
     const controller = createMapController(map, cities, suburbs, "wellington", { openSuburb, cityChanged: vi.fn(), busyChanged: vi.fn() });
     const event = { point: {}, lngLat: {}, originalEvent: { buttons: 0 } };
-    return { controller, openSuburb, setFeatureState, handlers, event, canvas };
+    return { controller, openSuburb, setFeatureState, handlers, event, canvas, map };
   }
 
   it.each(["lyall-bay", "island-bay", "strathmore-park"])("allows navigation to unlocked %s", slug => {
@@ -74,20 +74,26 @@ describe("suburb interaction permissions", () => {
     controller.dispose();
   });
 
-  it("raises an unlocked suburb to 30m after 250ms", () => {
-    const { controller, handlers, event, setFeatureState, canvas } = setup("island-bay");
+  it("removes extrusion and fades unlocked glow in and out over 200ms", () => {
+    const { controller, handlers, event, setFeatureState, canvas, map } = setup("island-bay");
+    expect(vi.mocked(map.addLayer).mock.calls.some(([layer]) => layer.type === "fill-extrusion")).toBe(false);
     handlers.get("mousemove")?.(event);
-    frames.splice(0).forEach(callback => callback(1250));
-    expect(setFeatureState).toHaveBeenCalledWith({ source: "suburbs", id: "island-bay" }, { lift: 30 });
+    frames.splice(0).forEach(callback => callback(1100));
+    expect(setFeatureState).toHaveBeenCalledWith({ source: "suburbs", id: "island-bay" }, { glow: 0.5 });
+    frames.splice(0).forEach(callback => callback(1200));
+    expect(setFeatureState).toHaveBeenCalledWith({ source: "suburbs", id: "island-bay" }, { glow: 1 });
     expect(canvas.style.cursor).toBe("pointer");
+    handlers.get("mouseout")?.(event);
+    frames.splice(0).forEach(callback => callback(1200));
+    expect(setFeatureState).toHaveBeenLastCalledWith({ source: "suburbs", id: "island-bay" }, { glow: 0 });
     controller.dispose();
   });
 
-  it("never raises locked suburbs and uses the unavailable cursor", () => {
+  it("never adds glow to locked suburbs and uses the unavailable cursor", () => {
     const { controller, handlers, event, setFeatureState, canvas } = setup("karori");
     handlers.get("mousemove")?.(event);
     frames.splice(0).forEach(callback => callback(1250));
-    expect(setFeatureState.mock.calls.some(([, state]) => "lift" in state)).toBe(false);
+    expect(setFeatureState.mock.calls.some(([, state]) => "glow" in state)).toBe(false);
     expect(canvas.style.cursor).toBe("not-allowed");
     controller.dispose();
   });

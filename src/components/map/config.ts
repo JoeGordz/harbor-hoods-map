@@ -11,11 +11,12 @@ export const MAP_CONFIG = {
   hoverTint: 0.36,
   unlockedSuburbs: ["lyall-bay", "island-bay", "strathmore-park"] as readonly string[],
   suburbInteraction: {
-    hoverRaiseHeight: 30,
-    hoverDuration: 250,
+    hoverDuration: 200,
+    hoverGlow: { width: 9, blur: 4, opacity: 0.75 },
+    badgeLift: 6,
     tooltipDuration: 2000,
     locked: { tint: 0.06, hoverTint: 0.10, opacity: 0.16 },
-    unlocked: { tint: 0.60, hoverTint: 0.78, opacity: 0.75 },
+    unlocked: { tint: 0.60, hoverTint: 1.05, opacity: 0.75 },
   },
   terrain: {
     sourceId: "terrain-dem",

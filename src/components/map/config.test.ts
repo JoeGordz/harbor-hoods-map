@@ -22,9 +22,9 @@ describe("map rules", () => {
     expect(isSuburbUnlocked("karori")).toBe(false);
     expect(isSuburbUnlocked("unknown-suburb")).toBe(false);
   });
-  it("raises unlocked hover by 30 metres over 250ms", () => {
-    expect(C.suburbInteraction.hoverRaiseHeight).toBe(30);
-    expect(C.suburbInteraction.hoverDuration).toBe(250);
+  it("fades hover glow over 200ms and lifts badges by 6px", () => {
+    expect(C.suburbInteraction.badgeLift).toBe(6);
+    expect(C.suburbInteraction.hoverDuration).toBe(200);
   });
   it("keeps locked feedback for two seconds", () => { expect(C.suburbInteraction.tooltipDuration).toBe(2000); });
   it("uses an unlocked tint between two and three times the normal tint", () => {
