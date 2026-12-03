@@ -23,7 +23,7 @@ const Header = () => {
         </button>
 
         {/* Logo */}
-        <a href="#" className="font-serif text-2xl tracking-tight text-black font-extrabold md:text-6xl shadow-md">
+        <a href="#" className="font-serif text-2xl tracking-tight text-foreground font-extrabold md:text-6xl">
           HOODZ
         </a>
 

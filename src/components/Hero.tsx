@@ -25,7 +25,7 @@ const Hero = () => {
             <img src={heroImage} alt="Model wearing elegant cream and sage green outfit" className="w-full h-full object-cover image-hover" />
           </div>
           {/* Decorative element */}
-          <div className="absolute -bottom-6 -left-6 w-32 h-32 border border-sage/30 -z-10" />
+          <div className="absolute -bottom-6 -left-6 w-32 h-32 border border-border -z-10" />
         </div>
       </div>
 

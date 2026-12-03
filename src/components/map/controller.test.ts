@@ -48,7 +48,7 @@ describe("suburb interaction permissions", () => {
       queryRenderedFeatures: vi.fn(() => [feature]),
       on: (name: string, callback: (event: unknown) => void) => handlers.set(name, callback),
     } as unknown as LibreMap;
-    const cities: Boundaries = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "MultiPolygon", coordinates: [] }, properties: { slug: "wellington", name: "Wellington", bbox: [174, -42, 175, -41], label_lng: 174.8, label_lat: -41.2, population: 0 } }] };
+    const cities: Boundaries = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "MultiPolygon", coordinates: [[[[174, -42], [175, -42], [175, -41], [174, -41], [174, -42]]]] }, properties: { slug: "wellington", name: "Wellington", bbox: [174, -42, 175, -41], label_lng: 174.8, label_lat: -41.2, population: 0 } }] };
     const suburbs: Boundaries = { type: "FeatureCollection", features: [{ ...cities.features[0], properties: { ...cities.features[0].properties, slug, city: "wellington" } }] };
     const openSuburb = vi.fn();
     const controller = createMapController(map, cities, suburbs, "wellington", { openSuburb, cityChanged: vi.fn(), busyChanged: vi.fn() });

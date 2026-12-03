@@ -10,3 +10,8 @@
 # Terrain road lines
 - [x] Add supplied roads, configurable class styling, city fades, unlocked hover brightness and attribution.
 - [x] Verify road visibility and suburb navigation on desktop and mobile.
+
+# Printed relief theme
+- [x] Restyle the whole site and map to white and greyscale, retaining only configured city highlights.
+- [x] Generate a Turf sea mask and render greyscale terrain relief with ink boundaries and light-theme controls.
+- [x] Update visual rules tests and verify desktop/mobile navigation, hover states, suburb pages, and return journeys.

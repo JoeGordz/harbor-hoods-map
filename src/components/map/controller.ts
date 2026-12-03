@@ -1,7 +1,8 @@
 import * as maplibregl from "maplibre-gl";
 import type { ExpressionSpecification, Map as LibreMap } from "maplibre-gl";
-import { CITY_SLUGS, MAP_CONFIG as C, ease, isSuburbUnlocked, tint, transitionOpacity, type CitySlug } from "./config";
+import { CITY_SLUGS, MAP_CONFIG as C, ease, isSuburbUnlocked, transitionOpacity, withOpacity, type CitySlug } from "./config";
 import type { Boundaries, BoundaryProperties } from "./data";
+import { buildSeaMask } from "./mask";
 
 type Callbacks = {
   cityChanged: (city: CitySlug | null) => void;
@@ -34,7 +35,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     if (!bbox) return;
     map.fitBounds(bounds(bbox), { padding: map.getContainer().clientWidth < 640 ? C.camera.mobilePadding : C.camera.padding, pitch: city ? C.camera.detailPitch : C.camera.overviewPitch, bearing: C.camera.bearing, duration: ms, easing: ease });
   };
-  const hoverExpression = (normal: string, bright: string): ExpressionSpecification => ["case", ["boolean", ["coalesce", ["feature-state", "hover"], false], false], bright, normal];
+  const hoverExpression = <T extends string | number>(normal: T, bright: T): ExpressionSpecification => ["case", ["boolean", ["coalesce", ["feature-state", "hover"], false], false], bright, normal];
   map.addSource(C.terrain.sourceId, { ...C.terrain.source, tiles: [...C.terrain.source.tiles] });
   map.setTerrain({ source: C.terrain.sourceId, exaggeration: C.terrain.exaggeration });
   map.addLayer({ id: "terrain-hillshade", type: "hillshade", source: C.terrain.sourceId, paint: {
@@ -45,6 +46,16 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     "hillshade-highlight-color": C.terrain.hillshade.highlight,
     "hillshade-accent-color": C.terrain.hillshade.accent,
   } });
+  map.addLayer({ id: "terrain-hillshade-secondary", type: "hillshade", source: C.terrain.sourceId, paint: {
+    "hillshade-exaggeration": C.terrain.hillshade.exaggeration,
+    "hillshade-illumination-direction": C.terrain.hillshade.secondary.direction,
+    "hillshade-illumination-anchor": "map",
+    "hillshade-shadow-color": withOpacity(C.terrain.hillshade.shadow, C.terrain.hillshade.secondary.opacity),
+    "hillshade-highlight-color": withOpacity(C.terrain.hillshade.highlight, C.terrain.hillshade.secondary.opacity),
+    "hillshade-accent-color": withOpacity(C.terrain.hillshade.accent, C.terrain.hillshade.secondary.opacity),
+  } });
+  map.addSource("sea-mask", { type: "geojson", data: buildSeaMask(cities) });
+  map.addLayer({ id: "white-sea-mask", type: "fill", source: "sea-mask", paint: { "fill-color": C.colors.background, "fill-opacity": 1 } });
   map.addSource("cities", { type: "geojson", data: cities, promoteId: "slug" });
   map.addSource("suburbs", { type: "geojson", data: suburbs, promoteId: "slug" });
   map.addSource("roads", { type: "geojson", data: C.roads.data, promoteId: "suburb", attribution: C.roads.attribution });
@@ -53,33 +64,32 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     const color = C.colors[slug];
     const filter: ExpressionSpecification = ["==", ["get", "slug"], slug];
     map.addLayer({ id: `city-${slug}`, source: "cities", type: "fill", filter, paint: {
-      "fill-color": hoverExpression(tint(color), tint(color, C.hoverTint)),
-      "fill-opacity": C.opacity.cityOverview,
+      "fill-color": color,
+      "fill-opacity": hoverExpression(0, C.opacity.cityHover),
     } });
-    for (const glow of [true, false]) {
-      map.addLayer({ id: `${glow ? "glow" : "outline"}-${slug}`, source: "cities", type: "line", filter, paint: {
-        "line-color": hoverExpression(color, tint(color, 1.3)),
-        "line-width": glow ? C.outlines.glow : C.outlines.city,
-        "line-blur": glow ? C.outlines.blur : 0,
-        "line-opacity": glow ? 0.38 : 1,
-      } });
-    }
+    map.addLayer({ id: `outline-${slug}`, source: "cities", type: "line", filter, paint: {
+      "line-color": hoverExpression(C.colors.ink, color),
+      "line-width": C.outlines.city,
+      "line-opacity": 1,
+    } });
+  }
+  // White dimming sits above each non-selected city's relief, fill and outline.
+  for (const slug of CITY_SLUGS) {
+    map.addLayer({ id: `city-dim-${slug}`, source: "cities", type: "fill", filter: ["==", ["get", "slug"], slug], paint: {
+      "fill-color": C.colors.background,
+      "fill-opacity": 0,
+    } });
   }
   const cityColor: ExpressionSpecification = ["match", ["get", "city"], "wellington", C.colors.wellington, "porirua", C.colors.porirua, C.colors["lower-hutt"]];
   const unlockedFilter: ExpressionSpecification = ["in", ["get", "slug"], ["literal", [...C.unlockedSuburbs]]];
-  const cityTint = (strength: number): ExpressionSpecification => ["match", ["get", "city"], "wellington", tint(C.colors.wellington, strength), "porirua", tint(C.colors.porirua, strength), tint(C.colors["lower-hutt"], strength)];
-  const suburbColor: ExpressionSpecification = ["case", unlockedFilter,
-    ["case", ["boolean", ["coalesce", ["feature-state", "hover"], false], false], cityTint(S.unlocked.hoverTint), cityTint(S.unlocked.tint)],
-    ["case", ["boolean", ["coalesce", ["feature-state", "hover"], false], false], cityTint(S.locked.hoverTint), cityTint(S.locked.tint)]];
   map.addLayer({ id: "suburb-fills", type: "fill", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: {
-    "fill-color": suburbColor,
+    "fill-color": ["case", unlockedFilter, cityColor, C.colors.lockedWash],
     "fill-opacity": 0,
   } });
   const roadCityFilter = (city: CitySlug | null): ExpressionSpecification => ["in", ["get", "suburb"], ["literal", suburbs.features.filter(f => f.properties.city === city).map(f => f.properties.slug)]];
   const roadClassOpacity: ExpressionSpecification = ["match", ["get", "class"], "main", C.roads.opacities.main, "secondary", C.roads.opacities.secondary, C.roads.opacities.local];
-  const roadOpacity = (progress: number): ExpressionSpecification => ["*", ease(progress), roadClassOpacity,
-    ["case", ["in", ["get", "suburb"], ["literal", [...C.unlockedSuburbs]]],
-      ["*", C.roads.unlockedBrightness, ["+", 1, ["*", ["coalesce", ["feature-state", "glow"], 0], C.roads.hoverBrightness - 1]]], 1]];
+  const roadOpacity = (progress: number): ExpressionSpecification => ["*", ease(progress),
+    ["case", ["in", ["get", "suburb"], ["literal", [...C.unlockedSuburbs]]], C.roads.unlockedOpacity, ["*", roadClassOpacity, C.roads.lockedMultiplier]]];
   map.addLayer({ id: "road-lines", type: "line", source: "roads", filter: roadCityFilter(null), layout: { "line-cap": "round", "line-join": "round" }, paint: {
     "line-color": C.colors.roads,
     "line-width": ["match", ["get", "class"], "main", C.roads.widths.main, "secondary", C.roads.widths.secondary, C.roads.widths.local],
@@ -92,7 +102,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
       "line-blur": S.hoverGlow.blur,
       "line-opacity": ["*", ["coalesce", ["feature-state", "glow"], 0], S.hoverGlow.opacity],
     } });
-  map.addLayer({ id: "suburb-outlines", type: "line", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: { "line-color": ["case", ["boolean", ["coalesce", ["feature-state", "hover"], false], false], ["match", ["get", "city"], "wellington", tint(C.colors.wellington, 1.3), "porirua", tint(C.colors.porirua, 1.3), tint(C.colors["lower-hutt"], 1.3)], cityColor], "line-width": C.outlines.suburb, "line-opacity": 0 } });
+  map.addLayer({ id: "suburb-outlines", type: "line", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: { "line-color": ["case", unlockedFilter, cityColor, C.colors.ink], "line-width": C.outlines.suburb, "line-opacity": 0 } });
   const cityLayers = CITY_SLUGS.map(slug => `city-${slug}`);
 
   function setSuburbHover(slug: string, active: boolean) {
@@ -173,7 +183,10 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     else {
       const badge = document.createElement("span");
       badge.className = "suburb-badge";
-      badge.textContent = p.name;
+      const dot = document.createElement("span");
+      dot.className = "suburb-badge-dot";
+      dot.setAttribute("aria-hidden", "true");
+      badge.append(dot, document.createTextNode(p.name));
       el.append(badge);
       el.style.setProperty("--badge-lift", `${S.badgeLift}px`);
       el.style.setProperty("--badge-duration", `${reducedMotion ? 0 : S.hoverDuration}ms`);
@@ -245,14 +258,15 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   map.on("idle", placeLabels);
   function renderProgress(city: CitySlug, progress: number) {
     const opacity = transitionOpacity(progress);
+    const revealed = opacity.suburbs;
+    const hovering = ["boolean", ["coalesce", ["feature-state", "hover"], false], false] as ExpressionSpecification;
+    const unlockedOpacity: ExpressionSpecification = ["case", hovering, S.unlocked.hoverOpacity, S.unlocked.opacity];
+    const lockedOpacity: ExpressionSpecification = ["case", hovering, S.locked.hoverOpacity, 0];
     map.setPaintProperty("road-lines", "line-opacity", roadOpacity(progress));
-    map.setPaintProperty("suburb-fills", "fill-opacity", ["case", unlockedFilter, ease(progress) * S.unlocked.opacity, ease(progress) * S.locked.opacity]);
-    map.setPaintProperty("suburb-outlines", "line-opacity", ease(progress) * 0.85);
+    map.setPaintProperty("suburb-fills", "fill-opacity", ["*", revealed, ["case", unlockedFilter, unlockedOpacity, lockedOpacity]]);
+    map.setPaintProperty("suburb-outlines", "line-opacity", revealed);
     for (const slug of CITY_SLUGS) {
-      const dim = slug !== city;
-      map.setPaintProperty(`city-${slug}`, "fill-opacity", dim ? C.opacity.cityOverview * (1 - ease(progress) * (1 - C.dim.fill)) : opacity.city);
-      map.setPaintProperty(`outline-${slug}`, "line-opacity", dim ? 1 - progress * (1 - C.dim.outline) : 1);
-      map.setPaintProperty(`glow-${slug}`, "line-opacity", (dim ? 1 - progress * (1 - C.dim.outline) : 1) * 0.38);
+      map.setPaintProperty(`city-dim-${slug}`, "fill-opacity", slug === city ? 0 : opacity.dim);
     }
   }
   function lock(value: boolean) {

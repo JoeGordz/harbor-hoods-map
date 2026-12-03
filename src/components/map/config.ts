@@ -1,30 +1,34 @@
 export const MAP_CONFIG = {
   colors: {
-    background: "#0f1115",
+    background: "#ffffff",
+    ink: "#1a1a1a",
     wellington: "#2e86ab",
     porirua: "#e63946",
     "lower-hutt": "#76b041",
-    label: "#f2f3f5",
-    muted: "#a3a9b3",
-    roads: "#c4c9ce",
+    label: "#111111",
+    muted: "#666666",
+    roads: "#1a1a1a",
+    lockedWash: "#000000",
+    border: "#d4d4d4",
+    badgeShadow: "rgba(17, 17, 17, 0.12)",
+    badgeHoverShadow: "rgba(17, 17, 17, 0.24)",
+    tooltipShadow: "rgba(17, 17, 17, 0.14)",
   },
-  fillTint: 0.23,
-  hoverTint: 0.36,
   unlockedSuburbs: ["lyall-bay", "island-bay", "strathmore-park"] as readonly string[],
   suburbInteraction: {
     hoverDuration: 200,
-    hoverGlow: { width: 9, blur: 4, opacity: 0.75 },
+    hoverGlow: { width: 9, blur: 4, opacity: 0.45 },
     badgeLift: 6,
     tooltipDuration: 2000,
-    locked: { tint: 0.06, hoverTint: 0.10, opacity: 0.16 },
-    unlocked: { tint: 0.60, hoverTint: 1.05, opacity: 0.75 },
+    locked: { hoverOpacity: 0.08 },
+    unlocked: { opacity: 0.30, hoverOpacity: 0.50 },
   },
   roads: {
     data: "/data/roads.geojson",
-    widths: { main: 1.25, secondary: 0.85, local: 0.5 },
-    opacities: { main: 0.30, secondary: 0.21, local: 0.12 },
-    unlockedBrightness: 1.6,
-    hoverBrightness: 1.2,
+    widths: { main: 1.2, secondary: 0.7, local: 0.4 },
+    opacities: { main: 0.9, secondary: 0.65, local: 0.45 },
+    lockedMultiplier: 0.6,
+    unlockedOpacity: 1,
     attribution: "© OpenStreetMap contributors",
   },
   terrain: {
@@ -39,13 +43,21 @@ export const MAP_CONFIG = {
     },
     exaggeration: 1.5,
     flattenBelowSeaLevel: true,
-    hillshade: { exaggeration: 0.45, direction: 315, shadow: "#07090d", highlight: "#626b70", accent: "#252d33" },
+    hillshade: {
+      exaggeration: 0.8,
+      direction: 315,
+      shadow: "#1c1c1c",
+      highlight: "#ffffff",
+      accent: "#6e6e6e",
+      secondary: { direction: 45, opacity: 0.4 },
+    },
   },
-  opacity: { cityOverview: 0.78, cityDetail: 0.18, suburbs: 0.48 },
+  opacity: { cityHover: 0.12, cityDim: 0.60 },
+  seaMask: { padding: 2 },
+  labels: { dotSize: 6 },
   duration: 1800,
   camera: { center: [174.85, -41.2] as [number, number], initialZoom: 9, overviewPitch: 45, detailPitch: 60, bearing: -10, padding: 60, mobilePadding: 32, minZoom: 7, maxZoom: 16, zoomDuration: 350 },
-  outlines: { city: 3, glow: 9, blur: 4, suburb: 1 },
-  dim: { fill: 0.28, outline: 0.25 },
+  outlines: { city: 1.5, suburb: 0.7 },
   attribution: "Sourced from the LINZ Data Service and licensed for reuse under CC BY 4.0. Boundaries modified.",
 } as const;
 
@@ -55,12 +67,11 @@ export const isCitySlug = (value: string | null): value is CitySlug => CITY_SLUG
 export const ease = (t: number) => t * t * (3 - 2 * t);
 export const isSuburbUnlocked = (slug: string) => MAP_CONFIG.unlockedSuburbs.includes(slug);
 export const transitionOpacity = (progress: number) => ({
-  city: MAP_CONFIG.opacity.cityOverview + (MAP_CONFIG.opacity.cityDetail - MAP_CONFIG.opacity.cityOverview) * ease(progress),
-  suburbs: MAP_CONFIG.opacity.suburbs * ease(progress),
+  dim: MAP_CONFIG.opacity.cityDim * ease(progress),
+  suburbs: ease(progress),
 });
-export function tint(color: string, strength: number = MAP_CONFIG.fillTint) {
-  const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const bg = rgb(MAP_CONFIG.colors.background);
-  return `rgb(${rgb(color).map((v, i) => Math.min(255, Math.max(0, Math.round(bg[i] + (v - bg[i]) * strength)))).join(",")})`;
+export function withOpacity(hex: string, opacity: number) {
+  const channels = [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16));
+  return `rgba(${channels.join(",")},${opacity})`;
 }
 export const mapReturnUrl = (city: CitySlug) => `/?city=${city}#map`;

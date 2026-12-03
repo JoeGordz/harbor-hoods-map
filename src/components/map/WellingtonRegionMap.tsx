@@ -88,6 +88,12 @@ const WellingtonRegionMap = () => {
     "--map-wellington": C.colors.wellington,
     "--map-porirua": C.colors.porirua,
     "--map-lower-hutt": C.colors["lower-hutt"],
+    "--map-ink": C.colors.ink,
+    "--map-border": C.colors.border,
+    "--map-shadow": C.colors.badgeShadow,
+    "--map-shadow-hover": C.colors.badgeHoverShadow,
+    "--map-tooltip-shadow": C.colors.tooltipShadow,
+    "--map-dot-size": `${C.labels.dotSize}px`,
   } as CSSProperties;
 
   return (

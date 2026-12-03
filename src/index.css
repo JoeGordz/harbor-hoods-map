@@ -4,111 +4,54 @@
 
 @layer base {
   :root {
-    --background: 40 20% 98%;
-    --foreground: 30 10% 10%;
-
-    --card: 40 15% 96%;
-    --card-foreground: 30 10% 10%;
-
-    --popover: 40 20% 98%;
-    --popover-foreground: 30 10% 10%;
-
-    --primary: 30 10% 10%;
-    --primary-foreground: 40 20% 98%;
-
-    --secondary: 45 30% 94%;
-    --secondary-foreground: 30 10% 15%;
-
-    --muted: 40 15% 92%;
-    --muted-foreground: 30 8% 45%;
-
-    --accent: 150 20% 35%;
-    --accent-foreground: 40 20% 98%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 35 15% 88%;
-    --input: 35 15% 88%;
-    --ring: 30 10% 10%;
-
+    color-scheme: light;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 7%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 7%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 7%;
+    --primary: 0 0% 7%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 12%;
+    --muted: 0 0% 94%;
+    --muted-foreground: 0 0% 40%;
+    --accent: 0 0% 93%;
+    --accent-foreground: 0 0% 7%;
+    --destructive: 0 0% 20%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 86%;
+    --input: 0 0% 75%;
+    --ring: 0 0% 7%;
     --radius: 0.25rem;
 
-    /* Custom tokens */
-    --terracotta: 15 50% 55%;
-    --sage: 150 20% 35%;
-    --cream: 40 30% 95%;
-    --charcoal: 30 10% 15%;
-    
-    /* Typography */
+    --terracotta: 0 0% 55%;
+    --sage: 0 0% 45%;
+    --cream: 0 0% 97%;
+    --charcoal: 0 0% 15%;
     --font-serif: 'Cormorant Garamond', Georgia, serif;
     --font-sans: 'Inter', system-ui, sans-serif;
-
-    /* Shadows */
-    --shadow-soft: 0 4px 20px -4px hsl(30 10% 10% / 0.08);
-    --shadow-medium: 0 8px 30px -8px hsl(30 10% 10% / 0.12);
-    --shadow-image: 0 20px 50px -20px hsl(30 10% 10% / 0.2);
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 30 10% 8%;
-    --foreground: 40 20% 95%;
-
-    --card: 30 10% 12%;
-    --card-foreground: 40 20% 95%;
-
-    --popover: 30 10% 8%;
-    --popover-foreground: 40 20% 95%;
-
-    --primary: 40 20% 95%;
-    --primary-foreground: 30 10% 10%;
-
-    --secondary: 30 8% 18%;
-    --secondary-foreground: 40 20% 90%;
-
-    --muted: 30 8% 20%;
-    --muted-foreground: 40 10% 60%;
-
-    --accent: 150 25% 45%;
-    --accent-foreground: 40 20% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 30 8% 22%;
-    --input: 30 8% 22%;
-    --ring: 40 20% 80%;
-
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --shadow-soft: 0 4px 20px -4px hsl(0 0% 7% / 0.08);
+    --shadow-medium: 0 8px 30px -8px hsl(0 0% 7% / 0.12);
+    --shadow-image: 0 20px 50px -20px hsl(0 0% 7% / 0.2);
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 12%;
+    --sidebar-primary: 0 0% 7%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 0 0% 94%;
+    --sidebar-accent-foreground: 0 0% 7%;
+    --sidebar-border: 0 0% 86%;
+    --sidebar-ring: 0 0% 7%;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
-  }
-
+  * { @apply border-border; }
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-sans);
   }
-
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-serif);
     @apply tracking-tight;
@@ -120,46 +63,28 @@
     font-family: var(--font-serif);
     @apply text-5xl md:text-7xl lg:text-8xl font-light tracking-tight leading-[0.9];
   }
-
   .text-headline {
     font-family: var(--font-serif);
     @apply text-3xl md:text-4xl lg:text-5xl font-light tracking-tight;
   }
-
   .text-subhead {
     font-family: var(--font-serif);
     @apply text-xl md:text-2xl font-light;
   }
-
-  .text-body-lg {
-    @apply text-base md:text-lg font-light leading-relaxed;
-  }
-
-  .text-caption {
-    @apply text-xs uppercase tracking-[0.2em] font-medium;
-  }
+  .text-body-lg { @apply text-base md:text-lg font-light leading-relaxed; }
+  .text-caption { @apply text-xs uppercase tracking-[0.2em] font-medium; }
 }
 
 @layer utilities {
-  .image-hover {
-    @apply transition-transform duration-700 ease-out;
-  }
-
-  .image-hover:hover {
-    @apply scale-105;
-  }
-
+  .image-hover { @apply transition-transform duration-700 ease-out; }
+  .image-hover:hover { @apply scale-105; }
   .link-underline {
-    @apply relative after:absolute after:bottom-0 after:left-0 after:w-full after:h-px 
-           after:bg-current after:origin-right after:scale-x-0 
+    @apply relative after:absolute after:bottom-0 after:left-0 after:w-full after:h-px
+           after:bg-current after:origin-right after:scale-x-0
            after:transition-transform after:duration-300 after:ease-out
            hover:after:origin-left hover:after:scale-x-100;
   }
-
-  .fade-in-up {
-    animation: fadeInUp 0.8s ease-out forwards;
-  }
-
+  .fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
   .stagger-1 { animation-delay: 0.1s; }
   .stagger-2 { animation-delay: 0.2s; }
   .stagger-3 { animation-delay: 0.3s; }
@@ -167,17 +92,11 @@
 }
 
 @keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-/* Geographic navigation is locally themed from the central map config. */
+/* Printed relief map: all colours are supplied by the central map config. */
 .region-map-surface {
   position: relative;
   height: min(740px, 80svh);
@@ -186,31 +105,32 @@
   overflow: hidden;
   background: var(--map-background);
   color: var(--map-foreground);
-  --map-badge-shadow: 0 4px 14px color-mix(in srgb, var(--map-background) 60%, transparent);
-  --map-badge-hover-shadow: 0 10px 22px color-mix(in srgb, var(--map-background) 90%, transparent);
+  border-block: 1px solid var(--map-border);
+  --map-badge-shadow: 0 4px 14px var(--map-shadow);
+  --map-badge-hover-shadow: 0 10px 22px var(--map-shadow-hover);
 }
 .region-map-canvas { position: absolute; inset: 0; touch-action: none; }
 .region-map-toolbar { position: absolute; top: 24px; left: 24px; right: 76px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px; pointer-events: none; }
 .region-map-toolbar > button { pointer-events: auto; }
-.map-overview-title, .map-city-title { font-family: var(--font-serif); font-size: 26px; letter-spacing: 0; }
+.map-overview-title, .map-city-title { font-family: var(--font-serif); font-size: 26px; letter-spacing: 0; text-shadow: 0 1px 0 var(--map-background); }
 .region-map-zoom { position: absolute; top: 24px; right: 24px; display: flex; flex-direction: column; gap: 6px; }
-.map-control { background: var(--map-background); color: var(--map-foreground); border-color: color-mix(in srgb, var(--map-muted) 30%, transparent); border-radius: 4px; }
-.map-control:hover { background: color-mix(in srgb, var(--map-muted) 18%, var(--map-background)); color: var(--map-foreground); }
+.map-control { background: var(--map-background); color: var(--map-foreground); border-color: var(--map-ink); border-radius: 4px; box-shadow: 0 2px 8px var(--map-shadow); }
+.map-control:hover { background: color-mix(in srgb, var(--map-muted) 12%, var(--map-background)); color: var(--map-foreground); }
 .map-status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--map-background); }
-.map-city-swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--map-muted); flex-shrink: 0; }
+.map-city-swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--city-color); flex-shrink: 0; }
 [data-city="wellington"] { --city-color: var(--map-wellington); }
 [data-city="porirua"] { --city-color: var(--map-porirua); }
 [data-city="lower-hutt"] { --city-color: var(--map-lower-hutt); }
-.map-city-swatch { background: var(--city-color); }
-.boundary-label { color: var(--map-foreground); font-family: var(--font-sans); letter-spacing: 0; cursor: pointer; white-space: nowrap; background: color-mix(in srgb, var(--map-background) 92%, transparent); border: 1px solid color-mix(in srgb, var(--city-color) 50%, transparent); border-radius: 4px; box-shadow: 0 4px 14px color-mix(in srgb, var(--map-background) 60%, transparent); }
+.boundary-label { color: var(--map-foreground); font-family: var(--font-sans); letter-spacing: 0; cursor: pointer; white-space: nowrap; background: var(--map-background); border: 1px solid var(--map-border); border-radius: 999px; box-shadow: 0 3px 10px var(--map-shadow); }
 .city-label { padding: 8px 14px; font-family: var(--font-serif); font-size: 23px; }
 .suburb-label { font-size: 11px; font-weight: 700; background: none; border: none; box-shadow: none; }
-.suburb-badge { display: block; padding: 6px 9px; background: color-mix(in srgb, var(--map-background) 92%, transparent); border: 1px solid color-mix(in srgb, var(--city-color) 50%, transparent); border-radius: 4px; box-shadow: var(--map-badge-shadow); transition: transform var(--badge-duration) ease-in-out, box-shadow var(--badge-duration) ease-in-out, border-color var(--badge-duration) ease-in-out; }
-.suburb-label.is-suburb-hovered .suburb-badge { transform: translateY(calc(-1 * var(--badge-lift))); box-shadow: var(--map-badge-hover-shadow); border-color: var(--city-color); }
+.suburb-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; background: var(--map-background); border: 1px solid var(--map-ink); border-radius: 999px; box-shadow: var(--map-badge-shadow); transition: transform var(--badge-duration) ease-in-out, box-shadow var(--badge-duration) ease-in-out; }
+.suburb-badge-dot { width: var(--map-dot-size); height: var(--map-dot-size); border-radius: 50%; background: var(--city-color); flex-shrink: 0; }
+.suburb-label.is-suburb-hovered .suburb-badge { transform: translateY(calc(-1 * var(--badge-lift))); box-shadow: var(--map-badge-hover-shadow); }
 .suburb-label:hover, .suburb-label:focus-visible { outline: none; }
-.suburb-label:focus-visible .suburb-badge { outline: 2px solid var(--city-color); outline-offset: 2px; }
-.boundary-label:hover, .boundary-label:focus-visible { border-color: var(--city-color); outline: 2px solid var(--city-color); outline-offset: 2px; }
-.boundary-tooltip .maplibregl-popup-content { background: var(--map-background); color: var(--map-foreground); border: 1px solid var(--map-muted); padding: 10px 14px; border-radius: 4px; box-shadow: 0 4px 16px color-mix(in srgb, var(--map-background) 70%, transparent); }
+.suburb-label:focus-visible .suburb-badge { outline: 2px solid var(--map-foreground); outline-offset: 2px; }
+.boundary-label:hover, .boundary-label:focus-visible { border-color: var(--map-foreground); outline: 2px solid var(--map-foreground); outline-offset: 2px; }
+.boundary-tooltip .maplibregl-popup-content { background: var(--map-background); color: var(--map-foreground); border: 1px solid var(--map-border); padding: 10px 14px; border-radius: 4px; box-shadow: 0 4px 16px var(--map-tooltip-shadow); }
 .boundary-tooltip .maplibregl-popup-content a { display: block; margin-top: 8px; text-decoration: underline; }
 .locked-suburb-tooltip { display: flex; align-items: center; gap: 7px; }
 .locked-suburb-tooltip svg { width: 13px; height: 13px; flex-shrink: 0; }

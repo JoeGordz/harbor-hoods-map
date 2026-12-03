@@ -18,7 +18,6 @@ interface Region {
   name: string;
   tagline: string;
   description: string;
-  color: string;
   productCount: number;
 }
 
@@ -28,7 +27,6 @@ const regionsData: Record<string, Region> = {
     name: "Wellington",
     tagline: "Capital City Style",
     description: "The heart of New Zealand's capital. Bold, creative, and cosmopolitan. Discover styles as diverse as the city itself.",
-    color: "rgb(0, 180, 240)",
     productCount: 24,
   },
   porirua: {
@@ -36,7 +34,6 @@ const regionsData: Record<string, Region> = {
     name: "Porirua",
     tagline: "Harbour Living",
     description: "Where culture meets the coast. Pacific influences blend with suburban comfort in this vibrant northern gateway.",
-    color: "rgb(220, 50, 50)",
     productCount: 18,
   },
   "lower-hutt": {
@@ -44,7 +41,6 @@ const regionsData: Record<string, Region> = {
     name: "Lower Hutt",
     tagline: "Valley Vibes",
     description: "From riverside trails to urban centers. A perfect blend of outdoor adventure and community spirit.",
-    color: "rgb(50, 180, 80)",
     productCount: 20,
   },
 };
@@ -124,12 +120,7 @@ const RegionPage = () => {
 
       <main className="pt-20">
         {/* Hero Section */}
-        <section
-          className="relative py-24 md:py-32"
-          style={{
-            background: `linear-gradient(135deg, hsl(var(--background)) 0%, ${region.color}15 100%)`,
-          }}
-        >
+        <section className="relative py-24 md:py-32 bg-background border-b border-border">
           <div className="container mx-auto px-6">
             <Link
               to="/#map"
@@ -142,10 +133,6 @@ const RegionPage = () => {
             <div className="max-w-3xl">
               <div className="flex items-center gap-4 mb-4">
                 <span className="text-caption text-muted-foreground">{region.tagline}</span>
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: region.color }}
-                />
               </div>
               <h1 className="text-display mb-6">{region.name}</h1>
               <p className="text-body-lg text-muted-foreground max-w-xl">
@@ -203,11 +190,7 @@ const RegionPage = () => {
                   to={`/region/${otherRegion.id}`}
                   className="group p-6 bg-card border border-border rounded hover:border-foreground/20 transition-colors"
                 >
-                  <div className="flex items-start justify-between mb-4">
-                    <div
-                      className="w-4 h-4 rounded-full"
-                      style={{ backgroundColor: otherRegion.color }}
-                    />
+                  <div className="flex justify-end mb-4">
                     <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                   <h3 className="font-serif text-xl mb-2">{otherRegion.name}</h3>
