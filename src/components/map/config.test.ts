@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAP_CONFIG as C, showsSuburbLabel, transitionOpacity, mapReturnUrl } from "./config";
+import { MAP_CONFIG as C, isSuburbUnlocked, transitionOpacity, mapReturnUrl } from "./config";
 import { readFileSync } from "node:fs";
 import type { Boundaries } from "./data";
 
@@ -15,10 +15,22 @@ describe("map rules", () => {
     expect(C.camera.bearing).toBe(-10);
   });
   it("illuminates hillshade from the northwest", () => { expect(C.terrain.hillshade.direction).toBe(315); });
-  it("labels only populations strictly greater than 2500", () => {
-    expect(showsSuburbLabel(null)).toBe(false);
-    expect(showsSuburbLabel(2500)).toBe(false);
-    expect(showsSuburbLabel(2501)).toBe(true);
+  it("unlocks only Lyall Bay, Island Bay and Strathmore Park for labels, navigation and products", () => {
+    expect(C.unlockedSuburbs).toEqual(["lyall-bay", "island-bay", "strathmore-park"]);
+    const suburbs: Boundaries = JSON.parse(readFileSync("public/data/suburbs.geojson", "utf8"));
+    expect(suburbs.features.filter(f => isSuburbUnlocked(f.properties.slug)).map(f => f.properties.slug).sort()).toEqual(["island-bay", "lyall-bay", "strathmore-park"]);
+    expect(isSuburbUnlocked("karori")).toBe(false);
+    expect(isSuburbUnlocked("unknown-suburb")).toBe(false);
+  });
+  it("raises unlocked hover by 30 metres over 250ms", () => {
+    expect(C.suburbInteraction.hoverRaiseHeight).toBe(30);
+    expect(C.suburbInteraction.hoverDuration).toBe(250);
+  });
+  it("keeps locked feedback for two seconds", () => { expect(C.suburbInteraction.tooltipDuration).toBe(2000); });
+  it("uses an unlocked tint between two and three times the normal tint", () => {
+    expect(C.suburbInteraction.unlocked.tint / C.fillTint).toBeGreaterThanOrEqual(2);
+    expect(C.suburbInteraction.unlocked.tint / C.fillTint).toBeLessThanOrEqual(3);
+    expect(C.suburbInteraction.locked.opacity).toBeLessThan(C.suburbInteraction.unlocked.opacity);
   });
   it("makes the selected city transparent while suburbs fade in, with reversible endpoints", () => {
     expect(transitionOpacity(0)).toEqual({ city: 0.78, suburbs: 0 });

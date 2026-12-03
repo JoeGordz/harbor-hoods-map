@@ -9,6 +9,14 @@ export const MAP_CONFIG = {
   },
   fillTint: 0.23,
   hoverTint: 0.36,
+  unlockedSuburbs: ["lyall-bay", "island-bay", "strathmore-park"] as readonly string[],
+  suburbInteraction: {
+    hoverRaiseHeight: 30,
+    hoverDuration: 250,
+    tooltipDuration: 2000,
+    locked: { tint: 0.06, hoverTint: 0.10, opacity: 0.16 },
+    unlocked: { tint: 0.60, hoverTint: 0.78, opacity: 0.75 },
+  },
   terrain: {
     sourceId: "terrain-dem",
     source: {
@@ -25,7 +33,6 @@ export const MAP_CONFIG = {
   },
   opacity: { cityOverview: 0.78, cityDetail: 0.18, suburbs: 0.48 },
   duration: 1800,
-  labelPopulation: 2500,
   camera: { center: [174.85, -41.2] as [number, number], initialZoom: 9, overviewPitch: 45, detailPitch: 60, bearing: -10, padding: 60, mobilePadding: 32, minZoom: 7, maxZoom: 16, zoomDuration: 350 },
   outlines: { city: 3, glow: 9, blur: 4, suburb: 1 },
   dim: { fill: 0.28, outline: 0.25 },
@@ -36,7 +43,7 @@ export type CitySlug = "wellington" | "porirua" | "lower-hutt";
 export const CITY_SLUGS: CitySlug[] = ["wellington", "porirua", "lower-hutt"];
 export const isCitySlug = (value: string | null): value is CitySlug => CITY_SLUGS.some(slug => slug === value);
 export const ease = (t: number) => t * t * (3 - 2 * t);
-export const showsSuburbLabel = (population: number | null) => (population ?? 0) > MAP_CONFIG.labelPopulation;
+export const isSuburbUnlocked = (slug: string) => MAP_CONFIG.unlockedSuburbs.includes(slug);
 export const transitionOpacity = (progress: number) => ({
   city: MAP_CONFIG.opacity.cityOverview + (MAP_CONFIG.opacity.cityDetail - MAP_CONFIG.opacity.cityOverview) * ease(progress),
   suburbs: MAP_CONFIG.opacity.suburbs * ease(progress),

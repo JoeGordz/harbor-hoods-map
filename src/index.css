@@ -202,10 +202,15 @@
 .map-city-swatch { background: var(--city-color); }
 .boundary-label { color: var(--map-foreground); font-family: var(--font-sans); letter-spacing: 0; cursor: pointer; white-space: nowrap; background: color-mix(in srgb, var(--map-background) 92%, transparent); border: 1px solid color-mix(in srgb, var(--city-color) 50%, transparent); border-radius: 4px; box-shadow: 0 4px 14px color-mix(in srgb, var(--map-background) 60%, transparent); }
 .city-label { padding: 8px 14px; font-family: var(--font-serif); font-size: 23px; }
-.suburb-label { padding: 3px 6px; font-size: 10px; }
+.suburb-label { padding: 6px 9px; font-size: 11px; font-weight: 700; }
 .boundary-label:hover, .boundary-label:focus-visible { border-color: var(--city-color); outline: 2px solid var(--city-color); outline-offset: 2px; }
 .boundary-tooltip .maplibregl-popup-content { background: var(--map-background); color: var(--map-foreground); border: 1px solid var(--map-muted); padding: 10px 14px; border-radius: 4px; box-shadow: 0 4px 16px color-mix(in srgb, var(--map-background) 70%, transparent); }
 .boundary-tooltip .maplibregl-popup-content a { display: block; margin-top: 8px; text-decoration: underline; }
+.locked-suburb-tooltip { display: flex; align-items: center; gap: 7px; }
+.locked-suburb-tooltip svg { width: 13px; height: 13px; flex-shrink: 0; }
+.locked-suburb-tooltip.is-coming-soon { animation: lockedPulse 300ms ease-in-out; }
+@keyframes lockedPulse { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .locked-suburb-tooltip.is-coming-soon { animation: none; } }
 .boundary-tooltip .maplibregl-popup-tip { border-top-color: var(--map-background); border-bottom-color: var(--map-background); }
 .region-map-surface .maplibregl-ctrl-attrib { max-width: min(620px, calc(100vw - 24px)); background: var(--map-background); color: var(--map-muted); font-size: 10px; line-height: 1.5; padding: 6px 10px; }
 .region-map-surface .maplibregl-ctrl-attrib a { color: var(--map-muted); }
@@ -215,5 +220,5 @@
   .region-map-zoom { top: 16px; right: 16px; }
   .map-city-title { width: 100%; font-size: 22px; }
   .city-label { font-size: 18px; padding: 6px 10px; }
-  .suburb-label { font-size: 9px; }
+  .suburb-label { font-size: 10px; }
 }

@@ -1,4 +1,4 @@
-# Terrain map
-- [x] Replace extruded blocks with configurable AWS Terrarium terrain, hillshade, and flat boundary layers.
-- [x] Preserve hover, navigation, city/suburb fades, and terrain-aware labels; flatten negative elevation.
-- [x] Test terrain rules and verify desktop/mobile navigation, shading, and terrain tile loading.
+# Suburb availability
+- [x] Add configurable unlocked styles, always-on badges, hover lift, and locked tooltip feedback without changing boundaries or terrain.
+- [x] Restrict suburb navigation and direct product pages to unlocked suburbs.
+- [x] Test availability rules and verify desktop/mobile interaction and return navigation.

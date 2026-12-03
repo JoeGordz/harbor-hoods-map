@@ -1,0 +1,94 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import type { Map as LibreMap } from "maplibre-gl";
+import { createMapController } from "./controller";
+import type { Boundaries } from "./data";
+
+vi.mock("maplibre-gl", () => ({
+  Popup: class {
+    setLngLat() { return this; }
+    setDOMContent() { return this; }
+    setText() { return this; }
+    addTo() { return this; }
+    remove() { return this; }
+  },
+  Marker: class {
+    element: HTMLElement;
+    constructor(options: { element: HTMLElement }) { this.element = options.element; }
+    setLngLat() { return this; }
+    setOffset() { return this; }
+    addTo() { return this; }
+    getElement() { return this.element; }
+    remove() { return this; }
+  },
+  LngLatBounds: class {},
+}));
+
+describe("suburb interaction permissions", () => {
+  let frames: FrameRequestCallback[];
+  beforeEach(() => {
+    vi.useFakeTimers();
+    frames = [];
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { frames.push(callback); return frames.length; });
+    vi.stubGlobal("cancelAnimationFrame", vi.fn());
+  });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+  function setup(slug: string) {
+    const handlers = new Map<string, (event: unknown) => void>();
+    const canvas = document.createElement("canvas");
+    const container = document.createElement("div");
+    const feature = { id: slug, properties: { slug, name: slug, city: "wellington" } };
+    const setFeatureState = vi.fn();
+    const map = {
+      addSource: vi.fn(), setTerrain: vi.fn(), addLayer: vi.fn(), fitBounds: vi.fn(),
+      setFilter: vi.fn(), setPaintProperty: vi.fn(), setFeatureState,
+      getContainer: () => container, getCanvas: () => canvas,
+      queryRenderedFeatures: () => [feature],
+      on: (name: string, callback: (event: unknown) => void) => handlers.set(name, callback),
+    } as unknown as LibreMap;
+    const cities: Boundaries = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "MultiPolygon", coordinates: [] }, properties: { slug: "wellington", name: "Wellington", bbox: [174, -42, 175, -41], label_lng: 174.8, label_lat: -41.2, population: 0 } }] };
+    const suburbs: Boundaries = { type: "FeatureCollection", features: [] };
+    const openSuburb = vi.fn();
+    const controller = createMapController(map, cities, suburbs, "wellington", { openSuburb, cityChanged: vi.fn(), busyChanged: vi.fn() });
+    const event = { point: {}, lngLat: {}, originalEvent: { buttons: 0 } };
+    return { controller, openSuburb, setFeatureState, handlers, event, canvas };
+  }
+
+  it.each(["lyall-bay", "island-bay", "strathmore-park"])("allows navigation to unlocked %s", slug => {
+    const { controller, handlers, event, openSuburb } = setup(slug);
+    handlers.get("click")?.(event);
+    expect(openSuburb).toHaveBeenCalledWith(slug, "wellington");
+    controller.dispose();
+  });
+
+  it("blocks locked navigation and expires feedback after 2000ms", () => {
+    const { controller, handlers, event, openSuburb } = setup("karori");
+    handlers.get("click")?.(event);
+    expect(openSuburb).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(1999);
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(vi.getTimerCount()).toBe(0);
+    controller.dispose();
+  });
+
+  it("raises an unlocked suburb to 30m after 250ms", () => {
+    const { controller, handlers, event, setFeatureState, canvas } = setup("island-bay");
+    handlers.get("mousemove")?.(event);
+    frames.splice(0).forEach(callback => callback(1250));
+    expect(setFeatureState).toHaveBeenCalledWith({ source: "suburbs", id: "island-bay" }, { lift: 30 });
+    expect(canvas.style.cursor).toBe("pointer");
+    controller.dispose();
+  });
+
+  it("never raises locked suburbs and uses the unavailable cursor", () => {
+    const { controller, handlers, event, setFeatureState, canvas } = setup("karori");
+    handlers.get("mousemove")?.(event);
+    frames.splice(0).forEach(callback => callback(1250));
+    expect(setFeatureState.mock.calls.some(([, state]) => "lift" in state)).toBe(false);
+    expect(canvas.style.cursor).toBe("not-allowed");
+    controller.dispose();
+  });
+});
