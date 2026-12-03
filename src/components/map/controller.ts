@@ -2,7 +2,7 @@ import * as maplibregl from "maplibre-gl";
 import type { ExpressionSpecification, Map as LibreMap } from "maplibre-gl";
 import { CITY_SLUGS, MAP_CONFIG as C, ease, isSuburbUnlocked, transitionOpacity, withOpacity, type CitySlug } from "./config";
 import type { Boundaries, BoundaryProperties } from "./data";
-import { buildSeaMask } from "./mask";
+import { buildOutsideFade, combinedBounds, constrainRegionalCenter, expandedBounds } from "./geography";
 
 type Callbacks = {
   cityChanged: (city: CitySlug | null) => void;
@@ -25,11 +25,13 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const duration = reducedMotion ? 0 : C.duration;
   const cityBySlug = (slug: CitySlug) => cities.features.find(f => f.properties.slug === slug)?.properties;
-  const extent = cities.features.reduce<[number, number, number, number]>((a, f) => {
-    const b = f.properties.bbox;
-    return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
-  }, [Infinity, Infinity, -Infinity, -Infinity]);
+  const extent = combinedBounds(cities);
+  const panExtent = expandedBounds(extent, C.camera.boundsExpansion);
   const bounds = (b: number[]) => new maplibregl.LngLatBounds([b[0], b[1]], [b[2], b[3]]);
+  // Constrain panning, not the whole pitched viewport: default maxBounds forces
+  // an extra zoom on wide screens and crops the existing all-cities framing.
+  map.setTransformConstrain((center, zoom) => ({ center: new maplibregl.LngLat(...constrainRegionalCenter(center, panExtent)), zoom }));
+  map.setMaxBounds(bounds(panExtent));
   const fit = (city: CitySlug | null, ms: number) => {
     const bbox = city ? cityBySlug(city)?.bbox : extent;
     if (!bbox) return;
@@ -54,8 +56,18 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     "hillshade-highlight-color": withOpacity(C.terrain.hillshade.highlight, C.terrain.hillshade.secondary.opacity),
     "hillshade-accent-color": withOpacity(C.terrain.hillshade.accent, C.terrain.hillshade.secondary.opacity),
   } });
-  map.addSource("sea-mask", { type: "geojson", data: buildSeaMask(cities) });
-  map.addLayer({ id: "white-sea-mask", type: "fill", source: "sea-mask", paint: { "fill-color": C.colors.background, "fill-opacity": 1 } });
+  map.addLayer({ id: "sea-level-relief", type: "color-relief", source: C.terrain.sourceId, paint: {
+    "color-relief-color": ["interpolate", ["linear"], ["elevation"],
+      C.terrain.seaLevelSolid, C.colors.background,
+      C.terrain.seaLevelFade, withOpacity(C.colors.background, 0)],
+    "color-relief-opacity": 1,
+  } });
+  if (Number(C.outsideFade) > 0) {
+    map.addSource("outside-fade", { type: "geojson", data: buildOutsideFade(cities, C.outsideFadeBounds) });
+    map.addLayer({ id: "outside-fade", type: "fill", source: "outside-fade", paint: {
+      "fill-color": C.colors.background, "fill-opacity": C.outsideFade,
+    } });
+  }
   map.addSource("cities", { type: "geojson", data: cities, promoteId: "slug" });
   map.addSource("suburbs", { type: "geojson", data: suburbs, promoteId: "slug" });
   map.addSource("roads", { type: "geojson", data: C.roads.data, promoteId: "suburb", attribution: C.roads.attribution });

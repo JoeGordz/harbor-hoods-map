@@ -15,3 +15,7 @@
 - [x] Restyle the whole site and map to white and greyscale, retaining only configured city highlights.
 - [x] Generate a Turf sea mask and render greyscale terrain relief with ink boundaries and light-theme controls.
 - [x] Update visual rules tests and verify desktop/mobile navigation, hover states, suburb pages, and return journeys.
+
+# Sea-only relief correction
+- [x] Replace the geographic sea mask with elevation-based color-relief, configurable sea thresholds and optional outside fading.
+- [x] Restrict regional panning and verify relief, interactions and city return on desktop/mobile.

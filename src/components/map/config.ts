@@ -43,6 +43,8 @@ export const MAP_CONFIG = {
     },
     exaggeration: 1.5,
     flattenBelowSeaLevel: true,
+    seaLevelSolid: 0.5,
+    seaLevelFade: 2,
     hillshade: {
       exaggeration: 0.8,
       direction: 315,
@@ -53,10 +55,11 @@ export const MAP_CONFIG = {
     },
   },
   opacity: { cityHover: 0.12, cityDim: 0.60 },
-  seaMask: { padding: 2 },
+  outsideFade: 0,
+  outsideFadeBounds: [-180, -85, 180, 85] as [number, number, number, number],
   labels: { dotSize: 6 },
   duration: 1800,
-  camera: { center: [174.85, -41.2] as [number, number], initialZoom: 9, overviewPitch: 45, detailPitch: 60, bearing: -10, padding: 60, mobilePadding: 32, minZoom: 7, maxZoom: 16, zoomDuration: 350 },
+  camera: { center: [174.85, -41.2] as [number, number], initialZoom: 9, overviewPitch: 45, detailPitch: 60, bearing: -10, padding: 60, mobilePadding: 32, minZoom: 7, maxZoom: 16, zoomDuration: 350, boundsExpansion: 0.25 },
   outlines: { city: 1.5, suburb: 0.7 },
   attribution: "Sourced from the LINZ Data Service and licensed for reuse under CC BY 4.0. Boundaries modified.",
 } as const;

@@ -21,6 +21,7 @@ vi.mock("maplibre-gl", () => ({
     remove() { return this; }
   },
   LngLatBounds: class {},
+  LngLat: class {},
 }));
 
 describe("suburb interaction permissions", () => {
@@ -41,7 +42,7 @@ describe("suburb interaction permissions", () => {
     const feature = { id: slug, properties: { slug, name: slug, city: "wellington" } };
     const setFeatureState = vi.fn();
     const map = {
-      addSource: vi.fn(), setTerrain: vi.fn(), addLayer: vi.fn(), fitBounds: vi.fn(),
+      addSource: vi.fn(), setTerrain: vi.fn(), addLayer: vi.fn(), fitBounds: vi.fn(), setMaxBounds: vi.fn(), setTransformConstrain: vi.fn(),
       setFilter: vi.fn(), setPaintProperty: vi.fn(), setFeatureState,
       getContainer: () => container, getCanvas: () => canvas,
       ...Object.fromEntries(["dragPan", "scrollZoom", "touchZoomRotate", "doubleClickZoom", "keyboard", "dragRotate", "touchPitch"].map(name => [name, { enable: vi.fn(), disable: vi.fn() }])),
@@ -60,6 +61,25 @@ describe("suburb interaction permissions", () => {
     const { controller, handlers, event, openSuburb } = setup(slug);
     handlers.get("click")?.(event);
     expect(openSuburb).toHaveBeenCalledWith(slug, "wellington");
+    controller.dispose();
+  });
+
+  it("whitens only elevations up to 0.5m, fading to transparent at 2m, above hillshade and below roads", () => {
+    const { controller, map } = setup("island-bay");
+    const layers = vi.mocked(map.addLayer).mock.calls.map(([layer]) => layer);
+    expect(layers.find(layer => layer.id === "sea-level-relief")).toMatchObject({
+      type: "color-relief", source: "terrain-dem", paint: {
+        "color-relief-color": ["interpolate", ["linear"], ["elevation"], 0.5, "#ffffff", 2, "rgba(255,255,255,0)"],
+        "color-relief-opacity": 1,
+      },
+    });
+    const ids = layers.map(layer => layer.id);
+    expect(ids.indexOf("sea-level-relief")).toBeGreaterThan(ids.indexOf("terrain-hillshade-secondary"));
+    expect(ids.indexOf("sea-level-relief")).toBeLessThan(ids.indexOf("outline-wellington"));
+    expect(ids.indexOf("sea-level-relief")).toBeLessThan(ids.indexOf("road-lines"));
+    expect(ids).not.toContain("white-sea-mask");
+    expect(ids).not.toContain("outside-fade");
+    expect(map.setMaxBounds).toHaveBeenCalledOnce();
     controller.dispose();
   });
 

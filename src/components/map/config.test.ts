@@ -9,6 +9,11 @@ describe("map rules", () => {
     expect(C.terrain.source).not.toHaveProperty("url");
   });
   it("exaggerates real terrain by 1.5", () => { expect(C.terrain.exaggeration).toBe(1.5); });
+  it("keeps sea white through 0.5m and clears the wash by 2m", () => {
+    expect(C.terrain.seaLevelSolid).toBe(0.5);
+    expect(C.terrain.seaLevelFade).toBe(2);
+  });
+  it("disables optional surrounding-land fade by default", () => { expect(C.outsideFade).toBe(0); });
   it("uses 45 and 60 degree pitches with a -10 degree bearing", () => {
     expect(C.camera.overviewPitch).toBe(45);
     expect(C.camera.detailPitch).toBe(60);

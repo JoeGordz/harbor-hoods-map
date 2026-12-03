@@ -4,7 +4,8 @@
 - Keep terrain provider, exaggeration, shading, colors, opacity transitions, timing, and camera defaults in one map config; the renderer and tests consume the same values.
 - Preserve the selected city in the home URL query when opening a suburb; browser history and direct return links then restore the same city without persistent storage.
 - Keep permanent suburb markers only for config-unlocked slugs, offsetting collisions rather than hiding badges; availability badges must stay readable in the selected city.
-- Drape flat GeoJSON fills and outlines over raster DEM terrain, with a Turf-cut white sea mask, greyscale hillshade, unlocked-only feature-state glow and an inner badge element for visual lift; this preserves relief, harbour holes and MapLibre marker positioning.
+- Drape flat GeoJSON fills and outlines over raster DEM terrain, with elevation-based color-relief whitening only sea level, greyscale hillshade, unlocked-only feature-state glow and an inner badge element for visual lift; this preserves surrounding land relief and MapLibre marker positioning.
+- Derive maxBounds from the combined city extent with a public center-only transform constraint to preserve pitched overview framing, and build polygon-clipped outside fading only when configured above zero; surrounding land remains visible and noninteractive by default.
 - Use the central unlocked-slug predicate for map labels, click navigation, and direct suburb pages; all entry points must agree on availability.
 - Transform Terrarium tile requests through a cancellable browser protocol that clamps negative elevations to zero; this flattens the harbour without changing the configurable provider tiles array.
 
