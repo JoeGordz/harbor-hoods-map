@@ -47,6 +47,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   } });
   map.addSource("cities", { type: "geojson", data: cities, promoteId: "slug" });
   map.addSource("suburbs", { type: "geojson", data: suburbs, promoteId: "slug" });
+  map.addSource("roads", { type: "geojson", data: C.roads.data, promoteId: "suburb", attribution: C.roads.attribution });
 
   for (const slug of CITY_SLUGS) {
     const color = C.colors[slug];
@@ -73,6 +74,16 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   map.addLayer({ id: "suburb-fills", type: "fill", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: {
     "fill-color": suburbColor,
     "fill-opacity": 0,
+  } });
+  const roadCityFilter = (city: CitySlug | null): ExpressionSpecification => ["in", ["get", "suburb"], ["literal", suburbs.features.filter(f => f.properties.city === city).map(f => f.properties.slug)]];
+  const roadClassOpacity: ExpressionSpecification = ["match", ["get", "class"], "main", C.roads.opacities.main, "secondary", C.roads.opacities.secondary, C.roads.opacities.local];
+  const roadOpacity = (progress: number): ExpressionSpecification => ["*", ease(progress), roadClassOpacity,
+    ["case", ["in", ["get", "suburb"], ["literal", [...C.unlockedSuburbs]]],
+      ["*", C.roads.unlockedBrightness, ["+", 1, ["*", ["coalesce", ["feature-state", "glow"], 0], C.roads.hoverBrightness - 1]]], 1]];
+  map.addLayer({ id: "road-lines", type: "line", source: "roads", filter: roadCityFilter(null), layout: { "line-cap": "round", "line-join": "round" }, paint: {
+    "line-color": C.colors.roads,
+    "line-width": ["match", ["get", "class"], "main", C.roads.widths.main, "secondary", C.roads.widths.secondary, C.roads.widths.local],
+    "line-opacity": roadOpacity(0),
   } });
   map.addLayer({ id: "unlocked-suburb-glow", type: "line", source: "suburbs",
     filter: ["all", ["==", ["get", "city"], ""], unlockedFilter], paint: {
@@ -102,6 +113,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
       if (disposed) return;
       const t = reducedMotion ? 1 : Math.min(1, (now - start) / S.hoverDuration);
       state.value = from + (target - from) * ease(t);
+      map.setFeatureState({ source: "roads", id: slug }, { glow: state.value });
       map.setFeatureState({ source: "suburbs", id: slug }, { glow: state.value });
       if (t < 1) state.frame = requestAnimationFrame(tick);
       else if (!active) glows.delete(slug);
@@ -233,6 +245,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   map.on("idle", placeLabels);
   function renderProgress(city: CitySlug, progress: number) {
     const opacity = transitionOpacity(progress);
+    map.setPaintProperty("road-lines", "line-opacity", roadOpacity(progress));
     map.setPaintProperty("suburb-fills", "fill-opacity", ["case", unlockedFilter, ease(progress) * S.unlocked.opacity, ease(progress) * S.locked.opacity]);
     map.setPaintProperty("suburb-outlines", "line-opacity", ease(progress) * 0.85);
     for (const slug of CITY_SLUGS) {
@@ -254,12 +267,14 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     clearHover(true); clearMarkers(); lock(true);
     for (const [slug, glow] of glows) {
       cancelAnimationFrame(glow.frame);
+      map.setFeatureState({ source: "roads", id: slug }, { glow: 0 });
       map.setFeatureState({ source: "suburbs", id: slug }, { glow: 0, hover: false });
     }
     glows.clear();
     selected = inward ? city : null;
     callbacks.cityChanged(selected);
     if (inward) {
+      map.setFilter("road-lines", roadCityFilter(city));
       map.setFilter("suburb-fills", ["==", ["get", "city"], city]);
       map.setFilter("unlocked-suburb-glow", ["all", ["==", ["get", "city"], city], unlockedFilter]);
       map.setFilter("suburb-outlines", ["==", ["get", "city"], city]);
@@ -273,6 +288,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
       if (t < 1) frame = requestAnimationFrame(tick);
       else {
         if (!inward) {
+          map.setFilter("road-lines", roadCityFilter(null));
           map.setFilter("suburb-fills", ["==", ["get", "city"], ""]);
           map.setFilter("unlocked-suburb-glow", ["all", ["==", ["get", "city"], ""], unlockedFilter]);
           map.setFilter("suburb-outlines", ["==", ["get", "city"], ""]);
@@ -344,6 +360,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   });
   if (initialCity && cityBySlug(initialCity)) {
     selected = initialCity;
+    map.setFilter("road-lines", roadCityFilter(initialCity));
     map.setFilter("suburb-fills", ["==", ["get", "city"], initialCity]);
     map.setFilter("unlocked-suburb-glow", ["all", ["==", ["get", "city"], initialCity], unlockedFilter]);
     map.setFilter("suburb-outlines", ["==", ["get", "city"], initialCity]);

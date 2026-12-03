@@ -6,3 +6,7 @@
 # Unlocked hover refresh
 - [x] Replace extrusion with brighter fills, animated boundary glow and lifted badges; preserve locked behavior.
 - [x] Verify tests and desktop/mobile map navigation.
+
+# Terrain road lines
+- [x] Add supplied roads, configurable class styling, city fades, unlocked hover brightness and attribution.
+- [x] Verify road visibility and suburb navigation on desktop and mobile.

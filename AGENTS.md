@@ -7,3 +7,5 @@
 - Drape flat GeoJSON fills and outlines over raster DEM terrain, with an unlocked-only feature-state hover glow and an inner badge element for visual lift; this preserves terrain surfaces and MapLibre marker positioning.
 - Use the central unlocked-slug predicate for map labels, click navigation, and direct suburb pages; all entry points must agree on availability.
 - Transform Terrarium tile requests through a cancellable browser protocol that clamps negative elevations to zero; this flattens the harbour without changing the configurable provider tiles array.
+
+- Load source-controlled road GeoJSON with suburb-promoted IDs; filter by the selected city’s suburb slugs and mirror unlocked hover state without including roads in pointer hit queries.

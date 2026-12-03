@@ -6,6 +6,7 @@ export const MAP_CONFIG = {
     "lower-hutt": "#76b041",
     label: "#f2f3f5",
     muted: "#a3a9b3",
+    roads: "#c4c9ce",
   },
   fillTint: 0.23,
   hoverTint: 0.36,
@@ -17,6 +18,14 @@ export const MAP_CONFIG = {
     tooltipDuration: 2000,
     locked: { tint: 0.06, hoverTint: 0.10, opacity: 0.16 },
     unlocked: { tint: 0.60, hoverTint: 1.05, opacity: 0.75 },
+  },
+  roads: {
+    data: "/data/roads.geojson",
+    widths: { main: 1.25, secondary: 0.85, local: 0.5 },
+    opacities: { main: 0.30, secondary: 0.21, local: 0.12 },
+    unlockedBrightness: 1.6,
+    hoverBrightness: 1.2,
+    attribution: "© OpenStreetMap contributors",
   },
   terrain: {
     sourceId: "terrain-dem",

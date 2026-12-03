@@ -44,11 +44,12 @@ describe("suburb interaction permissions", () => {
       addSource: vi.fn(), setTerrain: vi.fn(), addLayer: vi.fn(), fitBounds: vi.fn(),
       setFilter: vi.fn(), setPaintProperty: vi.fn(), setFeatureState,
       getContainer: () => container, getCanvas: () => canvas,
-      queryRenderedFeatures: () => [feature],
+      ...Object.fromEntries(["dragPan", "scrollZoom", "touchZoomRotate", "doubleClickZoom", "keyboard", "dragRotate", "touchPitch"].map(name => [name, { enable: vi.fn(), disable: vi.fn() }])),
+      queryRenderedFeatures: vi.fn(() => [feature]),
       on: (name: string, callback: (event: unknown) => void) => handlers.set(name, callback),
     } as unknown as LibreMap;
     const cities: Boundaries = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "MultiPolygon", coordinates: [] }, properties: { slug: "wellington", name: "Wellington", bbox: [174, -42, 175, -41], label_lng: 174.8, label_lat: -41.2, population: 0 } }] };
-    const suburbs: Boundaries = { type: "FeatureCollection", features: [] };
+    const suburbs: Boundaries = { type: "FeatureCollection", features: [{ ...cities.features[0], properties: { ...cities.features[0].properties, slug, city: "wellington" } }] };
     const openSuburb = vi.fn();
     const controller = createMapController(map, cities, suburbs, "wellington", { openSuburb, cityChanged: vi.fn(), busyChanged: vi.fn() });
     const event = { point: {}, lngLat: {}, originalEvent: { buttons: 0 } };
@@ -86,6 +87,26 @@ describe("suburb interaction permissions", () => {
     handlers.get("mouseout")?.(event);
     frames.splice(0).forEach(callback => callback(1200));
     expect(setFeatureState).toHaveBeenLastCalledWith({ source: "suburbs", id: "island-bay" }, { glow: 0 });
+    controller.dispose();
+  });
+
+  it("forwards unlocked hover to its roads without querying roads for pointer hits", () => {
+    const { controller, handlers, event, setFeatureState, map } = setup("lyall-bay");
+    handlers.get("mousemove")?.(event);
+    frames.splice(0).forEach(callback => callback(1200));
+    expect(setFeatureState).toHaveBeenCalledWith({ source: "roads", id: "lyall-bay" }, { glow: 1 });
+    expect(map.queryRenderedFeatures).toHaveBeenCalledWith(event.point, { layers: ["suburb-fills"] });
+    handlers.get("click")?.(event);
+    expect(map.queryRenderedFeatures).toHaveBeenLastCalledWith(event.point, { layers: ["suburb-fills"] });
+    controller.dispose();
+  });
+
+  it("filters roads to the selected city's suburbs and hides them after returning to all cities", () => {
+    const { controller, map } = setup("island-bay");
+    expect(map.setFilter).toHaveBeenCalledWith("road-lines", ["in", ["get", "suburb"], ["literal", ["island-bay"]]]);
+    controller.back();
+    frames.splice(0).forEach(callback => callback(2800));
+    expect(map.setFilter).toHaveBeenCalledWith("road-lines", ["in", ["get", "suburb"], ["literal", []]]);
     controller.dispose();
   });
 
