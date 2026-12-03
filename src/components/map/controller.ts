@@ -1,6 +1,6 @@
 import * as maplibregl from "maplibre-gl";
 import type { ExpressionSpecification, Map as LibreMap } from "maplibre-gl";
-import { CITY_SLUGS, MAP_CONFIG as C, ease, suburbHeight, showsSuburbLabel, tint, transitionHeights, type CitySlug } from "./config";
+import { CITY_SLUGS, MAP_CONFIG as C, ease, showsSuburbLabel, tint, transitionOpacity, type CitySlug } from "./config";
 import type { Boundaries, BoundaryProperties } from "./data";
 
 type Callbacks = {
@@ -31,17 +31,25 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     map.fitBounds(bounds(bbox), { padding: map.getContainer().clientWidth < 640 ? C.camera.mobilePadding : C.camera.padding, pitch: city ? C.camera.detailPitch : C.camera.overviewPitch, bearing: C.camera.bearing, duration: ms, easing: ease });
   };
   const hoverExpression = (normal: string, bright: string): ExpressionSpecification => ["case", ["boolean", ["feature-state", "hover"], false], bright, normal];
+  map.addSource(C.terrain.sourceId, { ...C.terrain.source, tiles: [...C.terrain.source.tiles] });
+  map.setTerrain({ source: C.terrain.sourceId, exaggeration: C.terrain.exaggeration });
+  map.addLayer({ id: "terrain-hillshade", type: "hillshade", source: C.terrain.sourceId, paint: {
+    "hillshade-exaggeration": C.terrain.hillshade.exaggeration,
+    "hillshade-illumination-direction": C.terrain.hillshade.direction,
+    "hillshade-illumination-anchor": "map",
+    "hillshade-shadow-color": C.terrain.hillshade.shadow,
+    "hillshade-highlight-color": C.terrain.hillshade.highlight,
+    "hillshade-accent-color": C.terrain.hillshade.accent,
+  } });
   map.addSource("cities", { type: "geojson", data: cities, promoteId: "slug" });
-  map.addSource("suburbs", { type: "geojson", data: { ...suburbs, features: suburbs.features.map(f => ({ ...f, properties: { ...f.properties, blockHeight: suburbHeight(f.properties.population) } })) }, promoteId: "slug" });
+  map.addSource("suburbs", { type: "geojson", data: suburbs, promoteId: "slug" });
 
   for (const slug of CITY_SLUGS) {
     const color = C.colors[slug];
     const filter: ExpressionSpecification = ["==", ["get", "slug"], slug];
-    map.addLayer({ id: `city-${slug}`, source: "cities", type: "fill-extrusion", filter, paint: {
-      "fill-extrusion-color": hoverExpression(tint(color), tint(color, C.hoverTint)),
-      "fill-extrusion-height": ["+", ["coalesce", ["feature-state", "height"], C.heights.city], ["case", ["boolean", ["feature-state", "hover"], false], C.heights.cityLift, 0]],
-      "fill-extrusion-opacity": 1,
-      "fill-extrusion-vertical-gradient": true,
+    map.addLayer({ id: `city-${slug}`, source: "cities", type: "fill", filter, paint: {
+      "fill-color": hoverExpression(tint(color), tint(color, C.hoverTint)),
+      "fill-opacity": C.opacity.cityOverview,
     } });
     for (const glow of [true, false]) {
       map.addLayer({ id: `${glow ? "glow" : "outline"}-${slug}`, source: "cities", type: "line", filter, paint: {
@@ -55,13 +63,11 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   const cityColor: ExpressionSpecification = ["match", ["get", "city"], "wellington", C.colors.wellington, "porirua", C.colors.porirua, C.colors["lower-hutt"]];
   const fillColor: ExpressionSpecification = ["match", ["get", "city"], "wellington", tint(C.colors.wellington), "porirua", tint(C.colors.porirua), tint(C.colors["lower-hutt"])];
   const brightFill: ExpressionSpecification = ["match", ["get", "city"], "wellington", tint(C.colors.wellington, C.hoverTint), "porirua", tint(C.colors.porirua, C.hoverTint), tint(C.colors["lower-hutt"], C.hoverTint)];
-  map.addLayer({ id: "suburb-blocks", type: "fill-extrusion", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: {
-    "fill-extrusion-color": ["case", ["boolean", ["feature-state", "hover"], false], brightFill, fillColor],
-    "fill-extrusion-height": 0,
-    "fill-extrusion-base": C.heights.base,
-    "fill-extrusion-opacity": 1,
+  map.addLayer({ id: "suburb-fills", type: "fill", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: {
+    "fill-color": ["case", ["boolean", ["feature-state", "hover"], false], brightFill, fillColor],
+    "fill-opacity": 0,
   } });
-  map.addLayer({ id: "suburb-outlines", type: "line", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: { "line-color": cityColor, "line-width": C.outlines.suburb, "line-opacity": 0 } });
+  map.addLayer({ id: "suburb-outlines", type: "line", source: "suburbs", filter: ["==", ["get", "city"], ""], paint: { "line-color": ["case", ["boolean", ["feature-state", "hover"], false], ["match", ["get", "city"], "wellington", tint(C.colors.wellington, 1.3), "porirua", tint(C.colors.porirua, 1.3), tint(C.colors["lower-hutt"], 1.3)], cityColor], "line-width": C.outlines.suburb, "line-opacity": 0 } });
   const cityLayers = CITY_SLUGS.map(slug => `city-${slug}`);
 
   function clearHover() {
@@ -86,7 +92,8 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     };
     el.addEventListener("click", e => { e.stopPropagation(); activate(); });
     el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); } });
-    markers.push(new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat([p.label_lng, p.label_lat]).addTo(map));
+    // MapLibre projects markers onto loaded terrain and dims those occluded by hills.
+    markers.push(new maplibregl.Marker({ element: el, anchor: "center", subpixelPositioning: true, opacityWhenCovered: 0.25 }).setLngLat([p.label_lng, p.label_lat]).addTo(map));
   }
   function updateMarkers() {
     clearMarkers();
@@ -109,14 +116,14 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     }
   }
   map.on("moveend", placeLabels);
+  map.on("idle", placeLabels);
   function renderProgress(city: CitySlug, progress: number) {
-    const heights = transitionHeights(progress);
-    map.setFeatureState({ source: "cities", id: city }, { height: heights.city });
-    map.setPaintProperty("suburb-blocks", "fill-extrusion-height", ["+", C.heights.base, ["*", heights.suburbs, ["+", ["get", "blockHeight"], ["case", ["boolean", ["feature-state", "hover"], false], C.heights.suburbLift, 0]]]]);
-    map.setPaintProperty("suburb-outlines", "line-opacity", heights.suburbs * 0.85);
+    const opacity = transitionOpacity(progress);
+    map.setPaintProperty("suburb-fills", "fill-opacity", opacity.suburbs);
+    map.setPaintProperty("suburb-outlines", "line-opacity", ease(progress) * 0.85);
     for (const slug of CITY_SLUGS) {
       const dim = slug !== city;
-      map.setPaintProperty(`city-${slug}`, "fill-extrusion-opacity", dim ? 1 - progress * (1 - C.dim.fill) : 1);
+      map.setPaintProperty(`city-${slug}`, "fill-opacity", dim ? C.opacity.cityOverview * (1 - ease(progress) * (1 - C.dim.fill)) : opacity.city);
       map.setPaintProperty(`outline-${slug}`, "line-opacity", dim ? 1 - progress * (1 - C.dim.outline) : 1);
       map.setPaintProperty(`glow-${slug}`, "line-opacity", (dim ? 1 - progress * (1 - C.dim.outline) : 1) * 0.38);
     }
@@ -134,7 +141,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     selected = inward ? city : null;
     callbacks.cityChanged(selected);
     if (inward) {
-      map.setFilter("suburb-blocks", ["==", ["get", "city"], city]);
+      map.setFilter("suburb-fills", ["==", ["get", "city"], city]);
       map.setFilter("suburb-outlines", ["==", ["get", "city"], city]);
     }
     fit(inward ? city : null, duration);
@@ -146,7 +153,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
       if (t < 1) frame = requestAnimationFrame(tick);
       else {
         if (!inward) {
-          map.setFilter("suburb-blocks", ["==", ["get", "city"], ""]);
+          map.setFilter("suburb-fills", ["==", ["get", "city"], ""]);
           map.setFilter("suburb-outlines", ["==", ["get", "city"], ""]);
         }
         lock(false); updateMarkers();
@@ -155,7 +162,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     frame = requestAnimationFrame(tick);
   }
   function selectCity(city: CitySlug) { if (!busy && !selected) animate(city, true); }
-  const hit = (point: maplibregl.Point) => map.queryRenderedFeatures(point, { layers: selected ? ["suburb-blocks"] : cityLayers })[0];
+  const hit = (point: maplibregl.Point) => map.queryRenderedFeatures(point, { layers: selected ? ["suburb-fills"] : cityLayers })[0];
   map.on("mousemove", e => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
     if (busy || e.originalEvent.buttons) { clearHover(); return; }
@@ -213,7 +220,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
   });
   if (initialCity && cityBySlug(initialCity)) {
     selected = initialCity;
-    map.setFilter("suburb-blocks", ["==", ["get", "city"], initialCity]);
+    map.setFilter("suburb-fills", ["==", ["get", "city"], initialCity]);
     map.setFilter("suburb-outlines", ["==", ["get", "city"], initialCity]);
     renderProgress(initialCity, 1);
     callbacks.cityChanged(initialCity);

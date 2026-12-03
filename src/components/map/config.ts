@@ -9,11 +9,24 @@ export const MAP_CONFIG = {
   },
   fillTint: 0.23,
   hoverTint: 0.36,
-  heights: { city: 400, base: 20, suburbBase: 150, populationFactor: 8, cityLift: 100, suburbLift: 90 },
+  terrain: {
+    sourceId: "terrain-dem",
+    source: {
+      type: "raster-dem" as const,
+      tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+      encoding: "terrarium" as const,
+      tileSize: 256,
+      maxzoom: 15,
+      attribution: 'Terrain: New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved); global GMTED2010 and SRTM courtesy of USGS; ETOPO1 courtesy of NOAA. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Terrain sources</a>. Below-sea-level elevations flattened.',
+    },
+    exaggeration: 1.5,
+    flattenBelowSeaLevel: true,
+    hillshade: { exaggeration: 0.45, direction: 315, shadow: "#07090d", highlight: "#626b70", accent: "#252d33" },
+  },
+  opacity: { cityOverview: 0.78, cityDetail: 0.18, suburbs: 0.48 },
   duration: 1800,
-  suburbStart: 0.55,
   labelPopulation: 2500,
-  camera: { center: [174.85, -41.2] as [number, number], initialZoom: 9, overviewPitch: 35, detailPitch: 55, bearing: -10, padding: 60, mobilePadding: 32, minZoom: 7, maxZoom: 16, zoomDuration: 350 },
+  camera: { center: [174.85, -41.2] as [number, number], initialZoom: 9, overviewPitch: 45, detailPitch: 60, bearing: -10, padding: 60, mobilePadding: 32, minZoom: 7, maxZoom: 16, zoomDuration: 350 },
   outlines: { city: 3, glow: 9, blur: 4, suburb: 1 },
   dim: { fill: 0.28, outline: 0.25 },
   attribution: "Sourced from the LINZ Data Service and licensed for reuse under CC BY 4.0. Boundaries modified.",
@@ -23,11 +36,10 @@ export type CitySlug = "wellington" | "porirua" | "lower-hutt";
 export const CITY_SLUGS: CitySlug[] = ["wellington", "porirua", "lower-hutt"];
 export const isCitySlug = (value: string | null): value is CitySlug => CITY_SLUGS.some(slug => slug === value);
 export const ease = (t: number) => t * t * (3 - 2 * t);
-export const suburbHeight = (population: number | null) => MAP_CONFIG.heights.suburbBase + MAP_CONFIG.heights.populationFactor * Math.sqrt(Math.max(0, population ?? 0));
 export const showsSuburbLabel = (population: number | null) => (population ?? 0) > MAP_CONFIG.labelPopulation;
-export const transitionHeights = (progress: number) => ({
-  city: MAP_CONFIG.heights.city + (MAP_CONFIG.heights.base - MAP_CONFIG.heights.city) * ease(Math.min(1, progress / MAP_CONFIG.suburbStart)),
-  suburbs: ease(Math.max(0, (progress - MAP_CONFIG.suburbStart) / (1 - MAP_CONFIG.suburbStart))),
+export const transitionOpacity = (progress: number) => ({
+  city: MAP_CONFIG.opacity.cityOverview + (MAP_CONFIG.opacity.cityDetail - MAP_CONFIG.opacity.cityOverview) * ease(progress),
+  suburbs: MAP_CONFIG.opacity.suburbs * ease(progress),
 });
 export function tint(color: string, strength: number = MAP_CONFIG.fillTint) {
   const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));

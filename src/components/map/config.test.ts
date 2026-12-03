@@ -1,26 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { suburbHeight, showsSuburbLabel, transitionHeights, mapReturnUrl } from "./config";
+import { MAP_CONFIG as C, showsSuburbLabel, transitionOpacity, mapReturnUrl } from "./config";
 import { readFileSync } from "node:fs";
 import type { Boundaries } from "./data";
 
 describe("map rules", () => {
-  it("gives a null-population suburb a visible 150 metre block", () => { expect(suburbHeight(null)).toBe(150); });
-  it("uses 150 + 8 * sqrt(population) for populated suburbs", () => { expect(suburbHeight(2500)).toBe(550); });
+  it("uses key-free AWS Terrarium tiles with the requested DEM settings", () => {
+    expect(C.terrain.source).toMatchObject({ type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"], encoding: "terrarium", tileSize: 256, maxzoom: 15 });
+    expect(C.terrain.source).not.toHaveProperty("url");
+  });
+  it("exaggerates real terrain by 1.5", () => { expect(C.terrain.exaggeration).toBe(1.5); });
+  it("uses 45 and 60 degree pitches with a -10 degree bearing", () => {
+    expect(C.camera.overviewPitch).toBe(45);
+    expect(C.camera.detailPitch).toBe(60);
+    expect(C.camera.bearing).toBe(-10);
+  });
+  it("illuminates hillshade from the northwest", () => { expect(C.terrain.hillshade.direction).toBe(315); });
   it("labels only populations strictly greater than 2500", () => {
     expect(showsSuburbLabel(null)).toBe(false);
     expect(showsSuburbLabel(2500)).toBe(false);
     expect(showsSuburbLabel(2501)).toBe(true);
   });
-  it("starts with 400 metre cities and ends with 20 metre plates and raised suburbs", () => {
-    expect(transitionHeights(0)).toEqual({ city: 400, suburbs: 0 });
-    expect(transitionHeights(1)).toEqual({ city: 20, suburbs: 1 });
-  });
-  it("lowers cities before suburbs rise and reverses that sequence on return", () => {
-    expect(transitionHeights(0.3).city).toBeLessThan(400);
-    expect(transitionHeights(0.3).suburbs).toBe(0);
-    expect(transitionHeights(0.8).city).toBe(20);
-    expect(transitionHeights(0.8).suburbs).toBeGreaterThan(0);
-    expect(transitionHeights(0.8).suburbs).toBeLessThan(1);
+  it("makes the selected city transparent while suburbs fade in, with reversible endpoints", () => {
+    expect(transitionOpacity(0)).toEqual({ city: 0.78, suburbs: 0 });
+    expect(transitionOpacity(1).city).toBeCloseTo(0.18);
+    expect(transitionOpacity(1).suburbs).toBe(0.48);
+    expect(transitionOpacity(0.5).city).toBeCloseTo(0.48);
+    expect(transitionOpacity(0.5).suburbs).toBe(0.24);
   });
   it("keeps city detail in the map return URL", () => { expect(mapReturnUrl("lower-hutt")).toBe("/?city=lower-hutt#map"); });
   it("loads all 3 cities and 114 suburbs and assigns every suburb to an existing city", () => {

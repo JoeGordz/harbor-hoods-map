@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { loadBoundaries } from "./data";
 import { createMapController } from "./controller";
 import { CITY_SLUGS, MAP_CONFIG as C, isCitySlug, type CitySlug } from "./config";
+import { terrainRequest } from "./terrain";
 
 maplibregl.setWorkerUrl(mapWorkerUrl);
 maplibregl.setWorkerCount(2);
@@ -46,6 +47,7 @@ const WellingtonRegionMap = () => {
           pitch: C.camera.overviewPitch, bearing: C.camera.bearing,
           minZoom: C.camera.minZoom, maxZoom: C.camera.maxZoom,
           attributionControl: false,
+          transformRequest: terrainRequest,
           canvasContextAttributes: { preserveDrawingBuffer: true },
         });
         const instance = map;

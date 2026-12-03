@@ -1,5 +1,4 @@
-# Map replacement
-- [x] Remove old map components and wire in MapLibre with uploaded boundaries.
-- [x] Implement animated city/suburb levels, labels, hover and touch navigation.
-- [x] Reuse suburb page with GeoJSON lookup, empty products, and city-aware return.
-- [x] Verify rules and desktop/mobile navigation; commit changes.
+# Terrain map
+- [x] Replace extruded blocks with configurable AWS Terrarium terrain, hillshade, and flat boundary layers.
+- [x] Preserve hover, navigation, city/suburb fades, and terrain-aware labels; flatten negative elevation.
+- [x] Test terrain rules and verify desktop/mobile navigation, shading, and terrain tile loading.
