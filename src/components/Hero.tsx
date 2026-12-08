@@ -22,7 +22,7 @@ const Hero = () => {
 
       {/* Stage: spans exactly the header's content width (left edge of the logo to
           right edge of the cart), shrinking if the screen is too short. */}
-      <div className="relative mx-auto aspect-[3/4] w-full md:aspect-[1442.5/1080] md:w-[min(calc(min(100vw,1400px)-3rem),calc(100svh*1442.5/1080))]">
+      <div className="relative mx-auto aspect-[3/4] w-full md:aspect-[1442.5/1080] md:w-[min(calc(min(100vw,1400px)-4rem),calc(100svh*1442.5/1080))]">
         {/* Boy on the bike: his right edge sits on the stage's right edge */}
         <img
           src={boy}
