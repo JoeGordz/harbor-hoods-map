@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X, ShoppingBag, Search, User } from "lucide-react";
+import logo from "@/assets/home/logo.webp";
 const Header = ({ alignToMap = false }: { alignToMap?: boolean }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navLinks = [{
@@ -25,8 +26,8 @@ const Header = ({ alignToMap = false }: { alignToMap?: boolean }) => {
         </button>
 
         {/* Logo */}
-        <Link to="/" onClick={() => window.scrollTo(0, 0)} className="font-serif text-2xl tracking-tight text-foreground font-extrabold md:text-6xl">
-          HOODZ
+        <Link to="/" onClick={() => window.scrollTo(0, 0)} aria-label="HOODZ home">
+          <img src={logo} alt="HOODZ" className="h-7 w-auto md:h-12" />
         </Link>
 
         {/* Desktop Navigation */}

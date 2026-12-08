@@ -1,39 +1,48 @@
-import { ArrowRight } from "lucide-react";
-import heroImage from "@/assets/hero-image.jpg";
+import mapTexture from "@/assets/home/map.webp";
+import boy from "@/assets/home/boy.webp";
+import headline from "@/assets/home/headline.svg";
+import tag from "@/assets/home/tag.webp";
+
+/**
+ * Home hero, laid out on a 1920x1080 stage (percentages of the stage) from the
+ * design mockup. Layer order, back to front: map texture, boy, headline, tag.
+ * The headline is an outlined SVG so no web font is needed; the real words are
+ * kept as visually-hidden text for screen readers and search engines.
+ */
 const Hero = () => {
-  return <section className="relative min-h-screen flex items-center pt-20">
-      <div className="container mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
-        {/* Content */}
-        <div className="space-y-8 opacity-0 fade-in-up">
-          <span className="text-caption text-muted-foreground">1ST RELEASE</span>
-          <h1 className="text-display">WELLINGTON<br />
-            <span className="italic">Elegance</span>
-          </h1>
-          <p className="text-body-lg text-muted-foreground max-w-md">Discover our 1st release of suburbs in the Wellington Region</p>
-          <div className="flex flex-wrap gap-4">
-            <a href="#collections" className="group inline-flex items-center gap-3 bg-foreground text-background px-8 py-4 text-sm tracking-wide hover:bg-charcoal transition-colors">
-              Explore Collection
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </a>
-            <a href="#new-arrivals" className="inline-flex items-center gap-3 border border-foreground px-8 py-4 text-sm tracking-wide hover:bg-muted transition-colors">View Map</a>
-          </div>
-        </div>
+  return (
+    <section className="relative w-full overflow-hidden bg-background pt-16 md:pt-0">
+      <div className="relative mx-auto aspect-[3/4] w-full max-w-[2200px] md:aspect-[16/9]">
+        {/* Wellington map texture */}
+        <img
+          src={mapTexture}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-[8%] w-full select-none opacity-60 [mask-image:linear-gradient(to_right,black_20%,transparent_70%)] md:top-[7.4%] md:w-[100%]"
+        />
 
-        {/* Image */}
-        <div className="relative opacity-0 fade-in-up stagger-2">
-          <div className="aspect-[3/4] lg:aspect-[4/5] overflow-hidden">
-            <img src={heroImage} alt="Model wearing elegant cream and sage green outfit" className="w-full h-full object-cover image-hover" />
-          </div>
-          {/* Decorative element */}
-          <div className="absolute -bottom-6 -left-6 w-32 h-32 border border-border -z-10" />
-        </div>
-      </div>
+        {/* Boy on the bike */}
+        <img
+          src={boy}
+          alt="A boy on a bike in front of a round apartment tower"
+          className="absolute bottom-0 right-0 w-[78%] select-none md:left-[52%] md:right-auto md:w-[37%]"
+        />
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-0 fade-in-up stagger-4">
-        <span className="text-xs uppercase tracking-widest text-muted-foreground">Scroll</span>
-        <div className="w-px h-8 bg-border" />
+        {/* Headline */}
+        <h1 className="absolute left-[4%] top-[14%] w-[92%] md:left-[14.9%] md:top-[16.7%] md:w-[60.4%]">
+          <span className="sr-only">For the kāinga, from the kāinga</span>
+          <img src={headline} alt="" aria-hidden="true" className="block h-auto w-full" />
+        </h1>
+
+        {/* Spray-paint HOODZ tag, over everything */}
+        <img
+          src={tag}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[-6%] top-[34%] w-[100%] select-none md:left-[13.4%] md:top-[32%] md:w-[45%]"
+        />
       </div>
-    </section>;
+    </section>
+  );
 };
 export default Hero;
