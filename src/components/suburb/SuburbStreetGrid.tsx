@@ -24,9 +24,10 @@ interface Props {
 /** Birds-eye street map of product blocks. Layout comes from the Illustrator export (1440 x 1938). */
 const SuburbStreetGrid = ({ suburbName }: Props) => (
   <>
-    {/* Desktop: street map */}
+    {/* Desktop: street map. Width is capped so the products stay a sensible size on wide screens;
+        roads are allowed to run past the edges of the map (overflow-visible) and are cut off by the page edge. */}
     <div className="hidden md:block overflow-hidden bg-background" aria-label={`${suburbName} products`}>
-      <svg viewBox="0 0 1440 1938" className="block w-full h-auto" preserveAspectRatio="xMidYMin meet" role="list">
+      <svg viewBox="0 0 1440 1938" className="mx-auto block h-auto w-full max-w-[1100px] overflow-visible" preserveAspectRatio="xMidYMin meet" role="list">
         {BLOCKS.map((b, i) => {
           const p = PLACEHOLDERS[i];
           return (
