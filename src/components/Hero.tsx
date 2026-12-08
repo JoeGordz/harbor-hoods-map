@@ -25,22 +25,23 @@ const Hero = () => {
         <img
           src={boy}
           alt="A boy on a bike in front of a round apartment tower"
-          className="absolute bottom-0 right-0 w-[78%] select-none md:left-[52%] md:right-auto md:w-[37%]"
+          className="absolute bottom-0 right-0 w-[78%] select-none md:left-[49.9%] md:right-auto md:w-[41%]"
         />
 
-        {/* Headline */}
-        <h1 className="absolute left-[4%] top-[14%] w-[92%] md:left-[14.9%] md:top-[16.7%] md:w-[60.4%]">
-          <span className="sr-only">For the kāinga, from the kāinga</span>
-          <img src={headline} alt="" aria-hidden="true" className="block h-auto w-full" />
-        </h1>
-
-        {/* Spray-paint HOODZ tag, over everything */}
-        <img
-          src={tag}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[-6%] top-[34%] w-[100%] select-none md:left-[13.4%] md:top-[32%] md:w-[45%]"
-        />
+        {/* Headline + tag live in one box so they always scale and move together.
+            The tag overlaps the bottom of the headline, as in the mockup. */}
+        <div className="absolute left-[2%] top-[13%] aspect-[1264/769.5] w-[96%] md:left-[9.48%] md:top-[16.67%] md:w-[65.83%]">
+          <h1 className="absolute left-[8.23%] top-0 w-[91.77%]">
+            <span className="sr-only">For the kāinga, from the kāinga</span>
+            <img src={headline} alt="" aria-hidden="true" className="block h-auto w-full" />
+          </h1>
+          <img
+            src={tag}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-[9.1%] w-[83%] select-none"
+          />
+        </div>
       </div>
     </section>
   );
