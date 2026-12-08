@@ -16,12 +16,12 @@ export const BLOCKS: { id: string; d: string; cx: number; cy: number; ty: number
 export const StreetRoads = () => (
   <g style={{ pointerEvents: "none" }} fill="none" stroke="#545454">
     <g>
-      <line x1="938.88" x2="938.32" y2="1938" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="27"/>
-      <path d="M-127.41,1449.66l882.82.25c101.08,2.04,183.21-80.07,183.21-181.37v-289.61" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="15"/>
-      <path d="M67.35,1938l.52-1366.03c-3.32-43.13-38.1-78.2-81.24-78.53l-114.26-.88H945.56" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="6"/>
-      <line x1="1513.33" y1="7.15" x2="-127.19" y2="7.15" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="14"/>
-      <line x1="501" y1="1449.95" x2="501" y2="1931.52" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="15"/>
-      <line x1="1513.11" y1="1931.52" x2="-127.41" y2="1931.52" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="14"/>
+      <line x1="939.29" y1="-.19" x2="938.73" y2="1937.81" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="27"/>
+      <path d="M-127,1449.47l882.82.26c101.07,2.03,183.21-80.08,183.21-181.38v-289.61" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="15"/>
+      <path d="M67.76,1937.81l.51-1366.03c-3.31-43.13-38.1-78.2-81.23-78.53l-114.26-.88H945.96" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="6"/>
+      <line x1="1513.74" y1="6.96" x2="-126.78" y2="6.96" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="14"/>
+      <line x1="501.41" y1="1449.77" x2="501.41" y2="1931.33" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="15"/>
+      <line x1="1513.52" y1="1931.33" x2="-127" y2="1931.33" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="14"/>
     </g>
     <path d="M64.56,0s-.86,294.59.33,393.41c.66,55.31,41.48,93.03,94.15,93.45,131.51,1.05,154.29.25,320.22.47,285.34.38,522.3,1.25,711.41.37,96.44-.44,170.66,52.89,185.77,159.11,13.99,98.34,125.59,387.63,136.89,404.67" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="12"/>
     <line x1="1372.07" y1="1.07" x2="1372.07" y2="480.89" fill="none" stroke="#545454" strokeMiterlimit="10" strokeWidth="5"/>
