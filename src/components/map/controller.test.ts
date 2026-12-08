@@ -52,9 +52,10 @@ describe("suburb interaction permissions", () => {
     const cities: Boundaries = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "MultiPolygon", coordinates: [[[[174, -42], [175, -42], [175, -41], [174, -41], [174, -42]]]] }, properties: { slug: "wellington", name: "Wellington", bbox: [174, -42, 175, -41], label_lng: 174.8, label_lat: -41.2, population: 0 } }] };
     const suburbs: Boundaries = { type: "FeatureCollection", features: [{ ...cities.features[0], properties: { ...cities.features[0].properties, slug, city: "wellington" } }] };
     const openSuburb = vi.fn();
-    const controller = createMapController(map, cities, suburbs, "wellington", { openSuburb, cityChanged: vi.fn(), busyChanged: vi.fn() });
+    const voteSuburb = vi.fn();
+    const controller = createMapController(map, cities, suburbs, "wellington", { openSuburb, voteSuburb, cityChanged: vi.fn(), busyChanged: vi.fn() });
     const event = { point: {}, lngLat: {}, originalEvent: { buttons: 0 } };
-    return { controller, openSuburb, setFeatureState, handlers, event, canvas, map };
+    return { controller, openSuburb, voteSuburb, setFeatureState, handlers, event, canvas, map };
   }
 
   it.each(["lyall-bay", "island-bay", "strathmore-park"])("allows navigation to unlocked %s", slug => {
@@ -83,15 +84,11 @@ describe("suburb interaction permissions", () => {
     controller.dispose();
   });
 
-  it("blocks locked navigation and expires feedback after 2000ms", () => {
-    const { controller, handlers, event, openSuburb } = setup("karori");
+  it("sends clicks on locked suburbs to the vote page instead of the suburb page", () => {
+    const { controller, handlers, event, openSuburb, voteSuburb } = setup("karori");
     handlers.get("click")?.(event);
     expect(openSuburb).not.toHaveBeenCalled();
-    expect(vi.getTimerCount()).toBe(1);
-    vi.advanceTimersByTime(1999);
-    expect(vi.getTimerCount()).toBe(1);
-    vi.advanceTimersByTime(1);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(voteSuburb).toHaveBeenCalledWith("karori", "wellington");
     controller.dispose();
   });
 
@@ -130,12 +127,12 @@ describe("suburb interaction permissions", () => {
     controller.dispose();
   });
 
-  it("never adds glow to locked suburbs and uses the unavailable cursor", () => {
+  it("never adds glow to locked suburbs and uses the pointer cursor (click to vote)", () => {
     const { controller, handlers, event, setFeatureState, canvas } = setup("karori");
     handlers.get("mousemove")?.(event);
     frames.splice(0).forEach(callback => callback(1250));
     expect(setFeatureState.mock.calls.some(([, state]) => "glow" in state)).toBe(false);
-    expect(canvas.style.cursor).toBe("not-allowed");
+    expect(canvas.style.cursor).toBe("pointer");
     controller.dispose();
   });
 });

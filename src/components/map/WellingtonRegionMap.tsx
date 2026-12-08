@@ -66,6 +66,7 @@ const WellingtonRegionMap = () => {
               },
               busyChanged: setBusy,
               openSuburb: (slug, selected) => navigation.current(`/suburb/${slug}`, { state: { mapCity: selected } }),
+              voteSuburb: slug => navigation.current(`/vote?suburb=${encodeURIComponent(slug)}`),
             });
             setReady(true);
             observer = new ResizeObserver(() => controller.current?.resize());

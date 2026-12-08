@@ -8,6 +8,7 @@ type Callbacks = {
   cityChanged: (city: CitySlug | null) => void;
   busyChanged: (busy: boolean) => void;
   openSuburb: (slug: string, city: CitySlug) => void;
+  voteSuburb: (slug: string, city: CitySlug) => void;
 };
 
 export function createMapController(map: LibreMap, cities: Boundaries, suburbs: Boundaries, initialCity: CitySlug | null, callbacks: Callbacks) {
@@ -160,7 +161,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
     path.setAttribute("d", "M7 11V7a5 5 0 0 1 10 0v4 M6 11h12v10H6z M12 15v2");
     icon.append(path);
     const text = document.createElement("span");
-    text.textContent = comingSoon ? `${name} - Coming soon` : name;
+    text.textContent = `${name} - Click to vote`;
     content.append(icon, text);
     content.setAttribute("role", "status");
     popup.setLngLat(lngLat).setDOMContent(content).addTo(map);
@@ -338,7 +339,7 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
       else map.setFeatureState(hovered, { hover: true });
     }
     const unlocked = isSuburbUnlocked(String(f.properties.slug));
-    map.getCanvas().style.cursor = selected && !unlocked ? "not-allowed" : "pointer";
+    map.getCanvas().style.cursor = "pointer";
     if (selected && !feedbackSlug) {
       if (unlocked) popup.setLngLat(e.lngLat).setText(f.properties.name).addTo(map);
       else showLockedTooltip(String(f.properties.name), String(f.properties.slug), e.lngLat);
@@ -355,10 +356,10 @@ export function createMapController(map: LibreMap, cities: Boundaries, suburbs: 
       cancelFeedback();
       callbacks.openSuburb(String(f.properties.slug), selected);
     } else {
-      clearHover();
-      hovered = { source: "suburbs", id: String(f.id ?? f.properties.slug) };
-      map.setFeatureState(hovered, { hover: true });
-      showLockedTooltip(String(f.properties.name), String(f.properties.slug), lngLat, true);
+      // Locked suburb: send the visitor to the vote page with this suburb picked
+      cancelFeedback();
+      clearHover(true);
+      callbacks.voteSuburb(String(f.properties.slug), selected);
     }
   }
 

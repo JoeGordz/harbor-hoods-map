@@ -4,18 +4,19 @@ import { Menu, X, ShoppingBag } from "lucide-react";
 import logo from "@/assets/home/logo.webp";
 const Header = ({ alignToMap = false }: { alignToMap?: boolean }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const navLinks = [
+  const navLinks: { name: string; id: string; path?: string }[] = [
     { name: "HOME", id: "" },
     { name: "MAP", id: "map" },
     { name: "COLLECTION", id: "collections" },
-    { name: "VOTE", id: "vote" },
+    { name: "VOTE", id: "vote", path: "/vote" },
     { name: "ABOUT", id: "about" },
   ];
   const location = useLocation();
   const navigate = useNavigate();
-  const goTo = (e: React.MouseEvent, id: string) => {
+  const goTo = (e: React.MouseEvent, id: string, path?: string) => {
     e.preventDefault();
     setIsMenuOpen(false);
+    if (path) { navigate(path); window.scrollTo(0, 0); return; }
     if (location.pathname === "/") {
       if (!id) window.scrollTo({ top: 0, behavior: "smooth" });
       else document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -40,7 +41,7 @@ const Header = ({ alignToMap = false }: { alignToMap?: boolean }) => {
           </Link>
           <ul className="hidden md:flex md:flex-1 items-center justify-evenly">
             {navLinks.map(link => <li key={link.name}>
-                <a href={link.id ? `/#${link.id}` : "/"} onClick={e => goTo(e, link.id)} className="text-xs font-bold tracking-[0.14em] text-foreground transition-opacity hover:opacity-60">
+                <a href={link.path ?? (link.id ? `/#${link.id}` : "/")} onClick={e => goTo(e, link.id, link.path)} className="text-xs font-bold tracking-[0.14em] text-foreground transition-opacity hover:opacity-60">
                   {link.name}
                 </a>
               </li>)}
@@ -63,7 +64,7 @@ const Header = ({ alignToMap = false }: { alignToMap?: boolean }) => {
       {isMenuOpen && <div className="md:hidden absolute top-16 left-0 right-0 bg-background border-b border-border animate-fade-in">
           <ul className="container mx-auto px-6 py-6 space-y-4">
             {navLinks.map(link => <li key={link.name}>
-                <a href={link.id ? `/#${link.id}` : "/"} className="block py-2 text-sm font-bold tracking-[0.14em]" onClick={e => goTo(e, link.id)}>
+                <a href={link.path ?? (link.id ? `/#${link.id}` : "/")} className="block py-2 text-sm font-bold tracking-[0.14em]" onClick={e => goTo(e, link.id, link.path)}>
                   {link.name}
                 </a>
               </li>)}

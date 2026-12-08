@@ -47,7 +47,8 @@ const SuburbPage = () => {
           {loading ? <p role="status">Loading suburb…</p> : error ? <p role="alert">The suburb could not be loaded. Please try again.</p> : suburb ? <>
             <p className="text-caption text-muted-foreground mb-4">{suburb.city_name}</p>
             <h1 className="text-display mb-8">{suburb.name}</h1>
-            <p className="text-subhead text-muted-foreground">Coming soon</p>
+            <p className="mb-6 text-subhead text-muted-foreground">Coming soon</p>
+            <Button asChild size="lg"><Link to={`/vote?suburb=${suburb.slug}`}>Click to vote</Link></Button>
           </> : <h1 className="text-headline">Suburb not found</h1>}
         </section>}
       </main>

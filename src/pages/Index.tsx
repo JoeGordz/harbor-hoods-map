@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Collections from "@/components/Collections";
 import WellingtonRegionMap from "@/components/map/WellingtonRegionMap";
-import NewArrivals from "@/components/NewArrivals";
+import VoteTeaser from "@/components/vote/VoteTeaser";
 import About from "@/components/About";
 import Newsletter from "@/components/Newsletter";
 import Footer from "@/components/Footer";
@@ -23,7 +23,7 @@ const Index = () => {
         <Hero />
         <WellingtonRegionMap />
         <Collections />
-        <NewArrivals />
+        <VoteTeaser />
         <About />
         <Newsletter />
       </main>

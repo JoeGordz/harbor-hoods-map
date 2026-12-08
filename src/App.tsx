@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import SuburbPage from "./pages/SuburbPage";
 import RegionPage from "./pages/RegionPage";
+import VotePage from "./pages/VotePage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/suburb/:suburbId" element={<SuburbPage />} />
           <Route path="/region/:regionId" element={<RegionPage />} />
+          <Route path="/vote" element={<VotePage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
