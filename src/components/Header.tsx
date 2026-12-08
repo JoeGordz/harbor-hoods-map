@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Menu, X, ShoppingBag, Search, User } from "lucide-react";
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -23,9 +24,9 @@ const Header = () => {
         </button>
 
         {/* Logo */}
-        <a href="#" className="font-serif text-2xl tracking-tight text-foreground font-extrabold md:text-6xl">
+        <Link to="/" onClick={() => window.scrollTo(0, 0)} className="font-serif text-2xl tracking-tight text-foreground font-extrabold md:text-6xl">
           HOODZ
-        </a>
+        </Link>
 
         {/* Desktop Navigation */}
         <ul className="hidden md:flex items-center gap-8">
