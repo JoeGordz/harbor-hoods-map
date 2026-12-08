@@ -1,4 +1,5 @@
 import { Instagram, Facebook, Twitter } from "lucide-react";
+import { MAP_CONFIG } from "@/components/map/config";
 
 const Footer = () => {
   const footerLinks = {
@@ -125,6 +126,13 @@ const Footer = () => {
             </a>
           </div>
         </div>
+
+        {/* Map credits */}
+        <p className="mt-8 text-[11px] leading-relaxed text-muted-foreground/80">
+          Map credits: {MAP_CONFIG.roads.attribution}. {MAP_CONFIG.attribution} Terrain: New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved); global GMTED2010 and SRTM courtesy of USGS; ETOPO1 courtesy of NOAA.{" "}
+          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">Terrain sources</a>. Below-sea-level elevations flattened. Rendered with{" "}
+          <a href="https://maplibre.org/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">MapLibre</a>.
+        </p>
       </div>
     </footer>
   );

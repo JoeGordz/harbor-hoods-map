@@ -51,7 +51,7 @@ const WellingtonRegionMap = () => {
           canvasContextAttributes: { preserveDrawingBuffer: true },
         });
         const instance = map;
-        instance.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: C.attribution }), "bottom-right");
+        // Map credits are shown in the site footer instead of on the map (see Footer.tsx).
         instance.on("error", event => { console.error("Map rendering:", event.error.message); });
         instance.on("load", () => {
           if (disposed) return;
