@@ -17,10 +17,10 @@ const Tee = ({ className = "" }: { className?: string }) => (
   </g>
 );
 
-// Size the map so the whole first row plus part of the second fits under the header and banner:
-// about 620 of the 1938 map units must fit in the space left on screen (320px = header 80 + banner 240).
-// 1440 / 620 = 2.32. Capped at 1400px wide, never narrower than 720px.
-const MAP_MAX_WIDTH = "max(720px, min(1400px, calc((100svh - 320px) * 2.32)))";
+// Size the map so the whole first row plus part of the second fits in the space left under the
+// header (80px) and banner (clamp(260px, 34svh, 420px), set in SuburbPage). About 620 of the 1938 map
+// units must fit there: 1440 / 620 = 2.32. Capped at 1400px wide, never narrower than 720px.
+const MAP_MAX_WIDTH = "max(720px, min(1400px, calc((100svh - 80px - clamp(260px, 34svh, 420px)) * 2.32)))";
 
 interface Props {
   suburbName: string;
