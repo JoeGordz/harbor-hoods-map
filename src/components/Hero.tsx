@@ -35,7 +35,7 @@ const Hero = () => {
             The headline's left edge sits on the stage's left edge. */}
         <div className="absolute left-[2%] top-[13%] aspect-[1264/769.5] w-[96%] md:left-[calc(-104*var(--u))] md:top-[calc(100*var(--u))] md:w-[calc(1264*var(--u))]">
           <h1 className="absolute left-[8.23%] top-0 w-[91.77%]">
-            <span className="sr-only">For the kāinga, from the kāinga</span>
+            <span className="sr-only">From the kāinga, for the kāinga</span>
             <img src={headline} alt="" aria-hidden="true" className="block h-auto w-full" />
           </h1>
           <img
