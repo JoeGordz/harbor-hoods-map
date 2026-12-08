@@ -11,7 +11,7 @@ import tag from "@/assets/home/tag.webp";
  */
 const Hero = () => {
   return (
-    <section className="relative w-full overflow-hidden bg-background pt-16 md:flex md:h-svh md:items-end md:justify-center md:pt-0">
+    <section className="relative w-full overflow-hidden bg-background pt-16 md:flex md:items-end md:justify-center md:pt-0">
       {/* Wellington map texture: full-bleed behind everything */}
       <img
         src={mapTexture}
@@ -21,8 +21,8 @@ const Hero = () => {
       />
 
       {/* Stage: spans exactly the header's content width (left edge of the logo to
-          right edge of the cart), shrinking if the screen is too short. */}
-      <div className="relative mx-auto aspect-[3/4] w-full md:aspect-[1442.5/1080] md:w-[min(calc(min(100vw,1400px)-4rem),calc(100svh*1442.5/1080))]">
+          right edge of the cart), (no height clamp, so the edges always line up). */}
+      <div className="relative mx-auto aspect-[3/4] w-full md:aspect-[1442.5/1080] md:w-[min(calc(100%-4rem),1336px)]">
         {/* Boy on the bike: his right edge sits on the stage's right edge */}
         <img
           src={boy}
