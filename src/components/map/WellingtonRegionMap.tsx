@@ -98,10 +98,7 @@ const WellingtonRegionMap = () => {
 
   return (
     <section id="map" className="relative w-full scroll-mt-20" style={theme}>
-      <div className="container mx-auto px-6 py-12 md:py-16 text-center space-y-4">
-        <span className="text-caption text-muted-foreground">Explore</span>
-        <h2 className="text-headline">Shop by Region</h2>
-      </div>
+      <h2 className="sr-only">Shop by Region</h2>
       <div className="region-map-surface" aria-label="Wellington region interactive 3D map" aria-busy={busy || !ready}>
         <div ref={container} className="region-map-canvas" />
         <div className="region-map-toolbar">
