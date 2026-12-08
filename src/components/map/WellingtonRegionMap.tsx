@@ -113,9 +113,6 @@ const WellingtonRegionMap = () => {
         {error && <div className="map-status" role="alert"><p>{error}</p><Button variant="outline" className="map-control mt-4" onClick={() => setRetry(value => value + 1)}>Try again</Button></div>}
         <span className="sr-only" role="status">{busy ? "Map transition in progress" : city ? `${cityNames[city]} suburbs` : "All cities"}</span>
       </div>
-      {!city && <div className="container mx-auto px-6 py-8 flex flex-wrap justify-center gap-4">
-        {CITY_SLUGS.map(slug => <Button key={slug} variant="outline" disabled={!ready || busy} onClick={() => controller.current?.selectCity(slug)}><span className="map-city-swatch" data-city={slug} />{cityNames[slug] ?? slug}</Button>)}
-      </div>}
     </section>
   );
 };

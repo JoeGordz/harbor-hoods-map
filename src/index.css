@@ -99,7 +99,7 @@
 /* Printed relief map: all colours are supplied by the central map config. */
 .region-map-surface {
   position: relative;
-  height: min(740px, 80svh);
+  height: min(850px, 90svh);
   min-height: 440px;
   width: 100%;
   overflow: hidden;
