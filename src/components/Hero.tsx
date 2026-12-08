@@ -11,26 +11,29 @@ import tag from "@/assets/home/tag.webp";
  */
 const Hero = () => {
   return (
-    <section className="relative w-full overflow-hidden bg-background pt-16 md:flex md:h-svh md:items-center md:justify-center md:pt-0">
-      <div className="relative mx-auto aspect-[3/4] w-full md:aspect-[16/9] md:w-[min(100vw,calc(100svh*16/9))]">
-        {/* Wellington map texture */}
-        <img
-          src={mapTexture}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-[8%] w-full select-none opacity-60 [mask-image:linear-gradient(to_right,black_20%,transparent_70%)] md:top-[7.4%] md:w-[100%]"
-        />
+    <section className="relative w-full overflow-hidden bg-background pt-16 md:flex md:h-svh md:items-end md:justify-center md:pt-0">
+      {/* Wellington map texture: full-bleed behind everything */}
+      <img
+        src={mapTexture}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-[8%] w-full select-none opacity-60 [mask-image:linear-gradient(to_right,black_20%,transparent_70%)] md:top-[7.4%]"
+      />
 
-        {/* Boy on the bike */}
+      {/* Stage: spans exactly the header's content width (left edge of the logo to
+          right edge of the cart), shrinking if the screen is too short. */}
+      <div className="relative mx-auto aspect-[3/4] w-full md:aspect-[1442.5/1080] md:w-[min(calc(min(100vw,1400px)-3rem),calc(100svh*1442.5/1080))]">
+        {/* Boy on the bike: his right edge sits on the stage's right edge */}
         <img
           src={boy}
           alt="A boy on a bike in front of a round apartment tower"
-          className="absolute bottom-0 right-0 w-[78%] select-none md:left-[49.9%] md:right-auto md:w-[41%]"
+          className="absolute bottom-0 right-0 w-[78%] select-none md:left-[46.62%] md:right-auto md:w-[54.56%]"
         />
 
         {/* Headline + tag live in one box so they always scale and move together.
-            The tag overlaps the bottom of the headline, as in the mockup. */}
-        <div className="absolute left-[2%] top-[13%] aspect-[1264/769.5] w-[96%] md:left-[9.48%] md:top-[16.67%] md:w-[65.83%]">
+            The tag overlaps the bottom of the headline, as in the mockup.
+            The headline's left edge sits on the stage's left edge. */}
+        <div className="absolute left-[2%] top-[13%] aspect-[1264/769.5] w-[96%] md:left-[-7.21%] md:top-[16.67%] md:w-[87.63%]">
           <h1 className="absolute left-[8.23%] top-0 w-[91.77%]">
             <span className="sr-only">For the kāinga, from the kāinga</span>
             <img src={headline} alt="" aria-hidden="true" className="block h-auto w-full" />
