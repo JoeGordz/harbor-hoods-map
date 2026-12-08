@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import SuburbStreetGrid from "@/components/suburb/SuburbStreetGrid";
+import { MAP_MAX_WIDTH } from "@/components/suburb/layout";
 import { loadBoundaries, type BoundaryProperties } from "@/components/map/data";
 import { isSuburbUnlocked, mapReturnUrl } from "@/components/map/config";
 
@@ -28,17 +29,17 @@ const SuburbPage = () => {
   const backTo = suburb?.city ? mapReturnUrl(suburb.city) : "/#map";
 
   return (
-    <div className="min-h-screen">
-      <Header />
+    <div className="min-h-screen" style={{ "--map-w": MAP_MAX_WIDTH } as React.CSSProperties}>
+      <Header alignToMap={unlocked} />
       <main className="pt-16 md:pt-20">
         {unlocked && suburb ? <>
           {/* Banner: swap the gradient for the suburb photo (background-image) later */}
           <section className="relative flex h-[300px] items-end bg-gradient-to-br from-[#2b2f33] to-[#575d63] text-white md:h-[clamp(260px,34svh,420px)]" aria-label={`${suburb.name} banner`}>
-            <div className="container mx-auto px-6 pb-6 md:pb-8">
+            <div className="mx-auto w-full pb-6 md:max-w-[var(--map-w)] md:pb-8"><div className="px-6 md:px-[4.861%]">
               <Button variant="link" asChild className="mb-4 px-0 text-white/80 hover:text-white"><Link to={backTo}><ArrowLeft />Back to map</Link></Button>
               <p className="text-caption mb-3 text-white/70">{suburb.city_name}</p>
               <h1 className="text-display uppercase">{suburb.name}</h1>
-            </div>
+            </div></div>
           </section>
           <SuburbStreetGrid suburbName={suburb.name} />
         </> : <section className="container mx-auto px-6 py-16 md:py-24">

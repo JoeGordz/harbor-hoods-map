@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X, ShoppingBag, Search, User } from "lucide-react";
-const Header = () => {
+const Header = ({ alignToMap = false }: { alignToMap?: boolean }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navLinks = [{
     name: "Suburbs",
@@ -17,7 +17,8 @@ const Header = () => {
     href: "#about"
   }];
   return <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
-      <nav className="container mx-auto px-6 h-16 md:h-20 flex items-center justify-between">
+      <div className={alignToMap ? "mx-auto w-full md:max-w-[var(--map-w)]" : ""}>
+      <nav className={(alignToMap ? "px-6 md:px-[4.861%]" : "container mx-auto px-6") + " h-16 md:h-20 flex items-center justify-between"}>
         {/* Mobile Menu Button */}
         <button className="md:hidden p-2 -ml-2" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu">
           {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -51,6 +52,7 @@ const Header = () => {
           </button>
         </div>
       </nav>
+      </div>
 
       {/* Mobile Menu */}
       {isMenuOpen && <div className="md:hidden absolute top-16 left-0 right-0 bg-background border-b border-border animate-fade-in">

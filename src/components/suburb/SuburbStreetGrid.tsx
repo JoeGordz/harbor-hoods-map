@@ -1,4 +1,5 @@
 import { BLOCKS, StreetRoads } from "./streetData";
+import { MAP_MAX_WIDTH } from "./layout";
 
 // Placeholder products: swap for real data (name, price, image, link) later.
 const PLACEHOLDERS = Array.from({ length: 12 }, (_, i) => ({
@@ -16,11 +17,6 @@ const Tee = ({ className = "" }: { className?: string }) => (
     <path d="M-26,-82 C-20,-62 20,-62 26,-82" fill="none" stroke="#d4d4d0" strokeWidth="2" />
   </g>
 );
-
-// Size the map so the whole first row plus part of the second fits in the space left under the
-// header (80px) and banner (clamp(260px, 34svh, 420px), set in SuburbPage). About 620 of the 1938 map
-// units must fit there: 1440 / 620 = 2.32. Capped at 1400px wide, never narrower than 720px.
-const MAP_MAX_WIDTH = "max(720px, min(1400px, calc((100svh - 80px - clamp(260px, 34svh, 420px)) * 2.32)))";
 
 interface Props {
   suburbName: string;
