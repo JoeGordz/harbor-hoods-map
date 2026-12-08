@@ -34,11 +34,11 @@ const Header = ({ alignToMap = false }: { alignToMap?: boolean }) => {
         </button>
 
         {/* Logo + links */}
-        <div className="flex items-center md:gap-14">
+        <div className="flex items-center md:flex-1">
           <Link to="/" onClick={() => window.scrollTo(0, 0)} aria-label="HOODZ home">
             <img src={logo} alt="HOODZ" className="h-7 w-auto md:h-12" />
           </Link>
-          <ul className="hidden md:flex items-center gap-10">
+          <ul className="hidden md:flex md:flex-1 items-center justify-evenly">
             {navLinks.map(link => <li key={link.name}>
                 <a href={link.id ? `/#${link.id}` : "/"} onClick={e => goTo(e, link.id)} className="text-xs font-bold tracking-[0.14em] text-foreground transition-opacity hover:opacity-60">
                   {link.name}
