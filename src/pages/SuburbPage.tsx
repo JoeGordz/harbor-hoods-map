@@ -33,7 +33,7 @@ const SuburbPage = () => {
       <main className="pt-16 md:pt-20">
         {unlocked && suburb ? <>
           {/* Banner: swap the gradient for the suburb photo (background-image) later */}
-          <section className="relative flex h-[300px] items-end bg-gradient-to-br from-[#2b2f33] to-[#575d63] text-white md:h-[360px]" aria-label={`${suburb.name} banner`}>
+          <section className="relative flex h-[300px] items-end bg-gradient-to-br from-[#2b2f33] to-[#575d63] text-white md:h-[240px]" aria-label={`${suburb.name} banner`}>
             <div className="container mx-auto px-6 pb-6 md:pb-8">
               <Button variant="link" asChild className="mb-4 px-0 text-white/80 hover:text-white"><Link to={backTo}><ArrowLeft />Back to map</Link></Button>
               <p className="text-caption mb-3 text-white/70">{suburb.city_name}</p>
