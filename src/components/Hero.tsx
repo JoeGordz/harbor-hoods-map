@@ -11,8 +11,8 @@ import tag from "@/assets/home/tag.webp";
  */
 const Hero = () => {
   return (
-    <section className="relative w-full overflow-hidden bg-background pt-16 md:pt-0">
-      <div className="relative mx-auto aspect-[3/4] w-full max-w-[2200px] md:aspect-[16/9]">
+    <section className="relative w-full overflow-hidden bg-background pt-16 md:flex md:h-svh md:items-center md:justify-center md:pt-0">
+      <div className="relative mx-auto aspect-[3/4] w-full md:aspect-[16/9] md:w-[min(100vw,calc(100svh*16/9))]">
         {/* Wellington map texture */}
         <img
           src={mapTexture}
