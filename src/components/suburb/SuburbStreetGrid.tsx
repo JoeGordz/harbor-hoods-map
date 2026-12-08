@@ -17,6 +17,11 @@ const Tee = ({ className = "" }: { className?: string }) => (
   </g>
 );
 
+// Size the map so the whole first row plus part of the second fits under the header and banner:
+// about 620 of the 1938 map units must fit in the space left on screen (320px = header 80 + banner 240).
+// 1440 / 620 = 2.32. Capped at 1400px wide, never narrower than 720px.
+const MAP_MAX_WIDTH = "max(720px, min(1400px, calc((100svh - 320px) * 2.32)))";
+
 interface Props {
   suburbName: string;
 }
@@ -27,7 +32,7 @@ const SuburbStreetGrid = ({ suburbName }: Props) => (
     {/* Desktop: street map. Width is capped so the products stay a sensible size on wide screens;
         roads are allowed to run past the edges of the map (overflow-visible) and are cut off by the page edge. */}
     <div className="hidden md:block overflow-hidden bg-background" aria-label={`${suburbName} products`}>
-      <svg viewBox="0 0 1440 1938" className="mx-auto block h-auto w-full max-w-[1400px] overflow-visible" preserveAspectRatio="xMidYMin meet" role="list">
+      <svg viewBox="0 0 1440 1938" className="mx-auto block h-auto w-full overflow-visible" style={{ maxWidth: MAP_MAX_WIDTH }} preserveAspectRatio="xMidYMin meet" role="list">
         {BLOCKS.map((b, i) => {
           const p = PLACEHOLDERS[i];
           return (
