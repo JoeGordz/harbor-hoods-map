@@ -13,7 +13,7 @@ const VoteTeaser = () => {
       <div className="container mx-auto grid gap-12 px-6 md:grid-cols-2 md:items-center">
         <div className="space-y-6">
           <LiveBadge />
-          <h2 className="text-headline">Vote for the next suburb</h2>
+          <h2 className="font-title uppercase leading-[0.95] tracking-[0.01em] text-5xl md:text-7xl">Vote for the next suburb</h2>
           <p className="max-w-md text-body-lg text-muted-foreground">Can't see your suburb yet? Click it on the map, or vote here, and help decide which one we feature next.</p>
           <Link to="/vote" onClick={() => window.scrollTo(0, 0)} className="group inline-flex items-center gap-3 bg-foreground px-8 py-4 text-sm tracking-wide text-background transition-colors hover:bg-charcoal">
             Cast your vote <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

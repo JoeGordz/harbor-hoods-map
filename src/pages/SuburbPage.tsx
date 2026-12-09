@@ -38,7 +38,7 @@ const SuburbPage = () => {
             <div className="mx-auto w-full pb-6 md:max-w-[var(--map-w)] md:pb-8"><div className="px-6 md:px-[4.861%]">
               <Button variant="link" asChild className="mb-4 px-0 text-white/80 hover:text-white"><Link to={backTo}><ArrowLeft />Back to map</Link></Button>
               <p className="text-caption mb-3 text-white/70">{suburb.city_name}</p>
-              <h1 className="text-display uppercase">{suburb.name}</h1>
+              <h1 className="font-title uppercase leading-[0.95] tracking-[0.01em] text-6xl md:text-8xl">{suburb.name}</h1>
             </div></div>
           </section>
           <SuburbStreetGrid suburbName={suburb.name} />
@@ -46,7 +46,7 @@ const SuburbPage = () => {
           <Button variant="link" asChild className="px-0 text-muted-foreground mb-8"><Link to={backTo}><ArrowLeft />Back to map</Link></Button>
           {loading ? <p role="status">Loading suburb…</p> : error ? <p role="alert">The suburb could not be loaded. Please try again.</p> : suburb ? <>
             <p className="text-caption text-muted-foreground mb-4">{suburb.city_name}</p>
-            <h1 className="text-display mb-8">{suburb.name}</h1>
+            <h1 className="font-title uppercase leading-[0.95] tracking-[0.01em] mb-8 text-6xl md:text-8xl">{suburb.name}</h1>
             <p className="mb-6 text-subhead text-muted-foreground">Coming soon</p>
             <Button asChild size="lg"><Link to={`/vote?suburb=${suburb.slug}`}>Click to vote</Link></Button>
           </> : <h1 className="text-headline">Suburb not found</h1>}

@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 const collections = [
   { slug: "island-bay", name: "Island Bay", count: 12 },
   { slug: "lyall-bay", name: "Lyall Bay", count: 12 },
-  { slug: "strathmore-park", name: "Strathmore Park", count: 12 },
+  { slug: "strathmore-park", name: "Strathmore", count: 12 },
 ];
 
 const Collections = () => {
@@ -16,7 +16,7 @@ const Collections = () => {
         <div className="mb-12 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
           <div className="space-y-4">
             <span className="text-xs font-bold tracking-[0.14em] text-muted-foreground">FEATURED</span>
-            <h2 className="text-headline uppercase">Our Collections</h2>
+            <h2 className="font-title uppercase leading-[0.95] tracking-[0.01em] text-5xl md:text-7xl">Our Collections</h2>
           </div>
           <Link
             to="/#map"
@@ -44,7 +44,7 @@ const Collections = () => {
                 <ArrowUpRight className="h-5 w-5 -translate-x-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
               </div>
               <div>
-                <h3 className="font-serif text-4xl uppercase leading-[0.95] md:text-[clamp(2rem,3.6vw,3.75rem)]">{c.name}</h3>
+                <h3 className="font-title text-5xl uppercase leading-[0.95] tracking-[0.01em] md:text-[clamp(2.5rem,4.6vw,4.75rem)]">{c.name}</h3>
                 <div className="mt-4 flex items-center justify-between border-t border-white/30 pt-4 text-xs font-bold tracking-[0.14em]">
                   <span>{c.count} PRODUCTS</span>
                   <span className="transition-transform duration-300 group-hover:translate-x-1">SHOP →</span>

@@ -34,7 +34,7 @@ const VotePage = () => {
             <span className="text-caption text-muted-foreground">Vote</span>
             <LiveBadge />
           </div>
-          <h1 className="text-display uppercase">Which suburb is next?</h1>
+          <h1 className="font-title uppercase leading-[0.95] tracking-[0.01em] text-6xl md:text-8xl">Which suburb is next?</h1>
           <p className="mt-4 max-w-xl text-body-lg text-muted-foreground">Pick the suburb you want us to feature next. One vote each, and the leaderboard updates as votes come in.</p>
           <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">{loading ? "Loading votes…" : `${total.toLocaleString()} votes so far`}</p>
 
@@ -48,7 +48,7 @@ const VotePage = () => {
             <div className="mt-10 flex flex-col gap-4 border border-foreground p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-caption text-muted-foreground">{pickedRow.cityName}</p>
-                <p className="font-serif text-3xl">{pickedRow.name}</p>
+                <p className="font-title text-4xl uppercase tracking-[0.01em]">{pickedRow.name}</p>
                 <p className="mt-1 text-xs text-muted-foreground">#{rank.get(pickedRow.slug)} · {pickedRow.votes.toLocaleString()} votes</p>
               </div>
               <Button size="lg" onClick={() => vote(pickedRow.slug)}>Vote for {pickedRow.name}</Button>
