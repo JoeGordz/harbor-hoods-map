@@ -1,75 +1,57 @@
+import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import collection1 from "@/assets/collection-1.jpg";
-import collection2 from "@/assets/collection-2.jpg";
-import collection3 from "@/assets/collection-3.jpg";
 
+// Unlocked suburbs only; keep in step with MAP_CONFIG.unlockedSuburbs.
 const collections = [
-  {
-    id: 1,
-    name: "The Tailored Edit",
-    description: "Structured silhouettes for modern sophistication",
-    image: collection1,
-    count: "24 pieces",
-  },
-  {
-    id: 2,
-    name: "Knit Essentials",
-    description: "Luxurious textures meet everyday comfort",
-    image: collection2,
-    count: "18 pieces",
-  },
-  {
-    id: 3,
-    name: "The Silk Story",
-    description: "Fluid elegance for effortless style",
-    image: collection3,
-    count: "16 pieces",
-  },
+  { slug: "island-bay", name: "Island Bay", count: 12 },
+  { slug: "lyall-bay", name: "Lyall Bay", count: 12 },
+  { slug: "strathmore-park", name: "Strathmore Park", count: 12 },
 ];
 
 const Collections = () => {
   return (
-    <section id="collections" className="py-24 md:py-32">
+    <section id="collections" className="scroll-mt-20 py-24 md:py-32">
       <div className="container mx-auto px-6">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+        <div className="mb-12 flex flex-col justify-between gap-6 md:mb-16 md:flex-row md:items-end">
           <div className="space-y-4">
-            <span className="text-caption text-muted-foreground">Featured</span>
-            <h2 className="text-headline">Our Collections</h2>
+            <span className="text-xs font-bold tracking-[0.14em] text-muted-foreground">FEATURED</span>
+            <h2 className="text-headline uppercase">Our Collections</h2>
           </div>
-          <a
-            href="#"
-            className="text-sm tracking-wide link-underline inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+          <Link
+            to="/#map"
+            onClick={() => document.getElementById("map")?.scrollIntoView({ behavior: "smooth" })}
+            className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.14em] text-foreground transition-opacity hover:opacity-60"
           >
-            View all collections
-            <ArrowUpRight className="w-4 h-4" />
-          </a>
+            FIND YOUR SUBURB ON THE MAP
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
 
         {/* Grid */}
-        <div className="grid md:grid-cols-3 gap-6 md:gap-8">
-          {collections.map((collection, index) => (
-            <article
-              key={collection.id}
-              className="group cursor-pointer"
-              style={{ animationDelay: `${index * 0.1}s` }}
+        <div className="grid gap-6 md:grid-cols-3 md:gap-8">
+          {collections.map(c => (
+            <Link
+              key={c.slug}
+              to={`/suburb/${c.slug}`}
+              onClick={() => window.scrollTo(0, 0)}
+              className="group relative flex aspect-[3/4] flex-col justify-between overflow-hidden bg-gradient-to-br from-[#2b2f33] to-[#575d63] p-6 text-white md:p-8"
+              aria-label={`Shop ${c.name}`}
             >
-              <div className="aspect-[3/4] overflow-hidden mb-6 bg-muted">
-                <img
-                  src={collection.image}
-                  alt={collection.name}
-                  className="w-full h-full object-cover image-hover group-hover:scale-105 transition-transform duration-700"
-                />
+              {/* Placeholder for the suburb photo: swap the gradient for a background image later */}
+              <div className="flex items-start justify-between">
+                <span className="text-xs font-bold tracking-[0.14em] text-white/70">WELLINGTON</span>
+                <ArrowUpRight className="h-5 w-5 -translate-x-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-serif text-xl">{collection.name}</h3>
-                  <ArrowUpRight className="w-4 h-4 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+              <div>
+                <h3 className="font-serif text-4xl uppercase leading-[0.95] md:text-[clamp(2rem,3.6vw,3.75rem)]">{c.name}</h3>
+                <div className="mt-4 flex items-center justify-between border-t border-white/30 pt-4 text-xs font-bold tracking-[0.14em]">
+                  <span>{c.count} PRODUCTS</span>
+                  <span className="transition-transform duration-300 group-hover:translate-x-1">SHOP →</span>
                 </div>
-                <p className="text-sm text-muted-foreground">{collection.description}</p>
-                <span className="text-xs text-muted-foreground">{collection.count}</span>
               </div>
-            </article>
+              <span className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/15" />
+            </Link>
           ))}
         </div>
       </div>
